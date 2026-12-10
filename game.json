@@ -1,0 +1,10 @@
+{
+  "name": "Celeste",
+  "steam_appid": 504230,
+  "launcher": "steam",
+  "version": 1,
+  "game_storage": {
+    "type": "installed",
+    "relative_path": null
+  }
+}

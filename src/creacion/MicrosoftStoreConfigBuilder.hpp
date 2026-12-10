@@ -1,0 +1,12 @@
+#pragma once
+
+#include "IGameConfigBuilder.hpp"
+
+class MicrosoftStoreConfigBuilder final
+    : public IGameConfigBuilder
+{
+public:
+    std::string generar(
+        const JuegoLocal& juego
+    ) const override;
+};
