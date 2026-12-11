@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 
 namespace FloppyView.Services.GameProvider
@@ -33,6 +34,8 @@ namespace FloppyView.Services.GameProvider
                     Launcher = Marshal.PtrToStringUni(juego.origen) ?? string.Empty
                 });
             }
+
+            Debug.WriteLine($"Cantidad de juegos copiados: {copiados}");
 
             return games;
         }
