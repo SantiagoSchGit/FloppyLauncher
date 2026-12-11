@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "FloppyView (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "FloppyView (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

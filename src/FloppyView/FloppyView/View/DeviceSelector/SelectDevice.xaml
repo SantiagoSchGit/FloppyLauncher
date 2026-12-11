@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="FloppyView.SelectDevice"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:FloppyView"
+    xmlns:views="using:FloppyView">
+    <Grid>
+        <ItemsRepeater
+            x:Name="ItemsRepeater"
+            ItemsSource="{x:Bind DeviceList}"
+            Margin="20">
+            <ItemsRepeater.Layout>
+                <StackLayout Orientation="Vertical" />
+            </ItemsRepeater.Layout>
+            <ItemsRepeater.ItemTemplate>
+                <DataTemplate x:DataType="local:DeviceViewModel">
+                    <views:DeviceCardView
+                        IsTapEnabled="True"
+                        Tapped="DeviceCardView_Tapped" />
+                </DataTemplate>
+            </ItemsRepeater.ItemTemplate>
+        </ItemsRepeater>
+        <Button
+            Content="Go Back"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            Margin="20"
+            Click="BackButton_Click" />
+    </Grid>
+</Page>

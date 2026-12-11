@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="FloppyView.SelectGame"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:FloppyView"
+    xmlns:views="using:FloppyView">
+    <Grid>
+        <ItemsRepeater
+            x:Name="ItemsRepeater"
+            ItemsSource="{x:Bind GamesList}"
+            Margin="20">
+            <ItemsRepeater.Layout>
+                <StackLayout Orientation="Vertical" />
+            </ItemsRepeater.Layout>
+            <ItemsRepeater.ItemTemplate>
+                <DataTemplate x:DataType="local:GameViewModel">
+                    <views:GameCardView
+                        IsTapEnabled="True"
+                        Tapped="GameCardView_Tapped" />
+                </DataTemplate>
+            </ItemsRepeater.ItemTemplate>
+        </ItemsRepeater>
+    </Grid>
+</Page>

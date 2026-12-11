@@ -1,0 +1,20 @@
+# Visual Studio local state
+**/.vs/
+*.user
+*.suo
+
+# Build output and intermediate files
+build/
+**/bin/
+**/obj/
+*.obj
+*.lib
+*.exp
+*.pdb
+*.ilk
+
+# Downloaded NuGet packages, if stored in the repository
+**/packages/
+
+# Logs
+*.log
