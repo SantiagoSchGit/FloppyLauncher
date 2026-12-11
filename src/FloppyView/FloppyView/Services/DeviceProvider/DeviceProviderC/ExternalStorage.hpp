@@ -1,11 +1,13 @@
 #pragma once
 
 #include <cstdint>
+#include <string>
 
+// Modelo interno del catálogo nativo. No cruza directamente P/Invoke.
 struct ExternalStorage
 {
-    const wchar_t* ruta;
-    const wchar_t* nombre;
-    std::uint64_t capacidadTotalBytes;
-    std::uint64_t espacioLibreBytes;
+    std::wstring ruta;
+    std::wstring nombre;
+    std::uint64_t capacidadTotalBytes = 0;
+    std::uint64_t espacioLibreBytes = 0;
 };
