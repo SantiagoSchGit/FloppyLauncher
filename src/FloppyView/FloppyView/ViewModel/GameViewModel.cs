@@ -17,6 +17,12 @@ namespace FloppyView
         public partial String Launcher { get; set; }
 
         [ObservableProperty]
-        public partial int GameId { get; set; }
+        public partial string GameId { get; set; } = string.Empty;
+
+        [ObservableProperty]
+        public partial string MicrosoftPackageFamilyName { get; set; } = string.Empty;
+
+        [ObservableProperty]
+        public partial string MicrosoftApplicationId { get; set; } = string.Empty;
     }
 }

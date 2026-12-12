@@ -29,9 +29,11 @@ namespace FloppyView.Services.GameProvider
                 JuegoLocal juego = juegosNativos[i];
                 games.Add(new GameViewModel
                 {
-                    GameId = juego.id,
+                    GameId = Marshal.PtrToStringUni(juego.id) ?? string.Empty,
                     GameName = Marshal.PtrToStringUni(juego.nombre) ?? string.Empty,
-                    Launcher = Marshal.PtrToStringUni(juego.origen) ?? string.Empty
+                    Launcher = Marshal.PtrToStringUni(juego.origen) ?? string.Empty,
+                    MicrosoftPackageFamilyName = Marshal.PtrToStringUni(juego.microsoftPackageFamilyName) ?? string.Empty,
+                    MicrosoftApplicationId = Marshal.PtrToStringUni(juego.microsoftApplicationId) ?? string.Empty
                 });
             }
 

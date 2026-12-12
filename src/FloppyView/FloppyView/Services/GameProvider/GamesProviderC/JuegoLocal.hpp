@@ -16,7 +16,9 @@ struct JuegoLocal
 
 struct JuegoLocalNative
 {
-    int id;
+    const wchar_t* id;
     const wchar_t* nombre;
     const wchar_t* origen;
+    const wchar_t* microsoftPackageFamilyName;
+    const wchar_t* microsoftApplicationId;
 };

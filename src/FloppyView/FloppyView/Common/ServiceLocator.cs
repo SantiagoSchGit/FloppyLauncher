@@ -1,4 +1,6 @@
 ﻿using FloppyView.Services.DeviceProvider;
+using FloppyView.Services.FloppyWiter;
+using FloppyView.Services.FloppyWiter.FloppyWriterC;
 using FloppyView.Services.GameProvider;
 using System;
 using System.Collections.Generic;
@@ -23,11 +25,13 @@ namespace FloppyView.Common
         }
         public IGamesProvider GamesProvider { get; private set; }
         public IDeviceProvider DeviceProvider { get; private set; }
+        public IFloppyWriter FloppyWriter { get; private set; }
 
         private ServiceLocator()
         {
             GamesProvider = new GamesProviderC();
             DeviceProvider = new DeviceProviderC();
+            FloppyWriter = new FloppyWriterC();
         }
     }
 }

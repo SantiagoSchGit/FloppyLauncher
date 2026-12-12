@@ -1,4 +1,5 @@
 ﻿using CommunityToolkit.WinUI.Helpers;
+using FloppyView.Common;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -30,6 +31,10 @@ namespace FloppyView
                 {
                     Debug.WriteLine($"Tarjeta seleccionada: índice {index}, dispositivo {DeviceList[index].DeviceName}");
                     Debug.WriteLine($"Juego en uso: {SelectedGame?.GameName}");
+                    if (SelectedGame is not null)
+                    {
+                        ServiceLocator.Instance.FloppyWriter.writeFloppy(SelectedGame, DeviceList[index]);
+                    }
                 }
             }
         }
