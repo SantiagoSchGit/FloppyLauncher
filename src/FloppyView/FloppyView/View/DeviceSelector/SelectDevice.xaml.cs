@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.WinUI.Helpers;
 using FloppyView.Common;
+using FloppyView.View;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -11,8 +12,10 @@ using System.Text;
 
 namespace FloppyView
 {
-    public sealed partial class SelectDevice : Page
+    public sealed partial class SelectDevice : Page, IPageTitleProvider
     {
+        public string PageTitle => "Seleccionar memoria";
+
         public List<DeviceViewModel> DeviceList { get; set; } = new List<DeviceViewModel>();
         public GameViewModel? SelectedGame { get; set; } = null;
 
@@ -33,9 +36,66 @@ namespace FloppyView
                     Debug.WriteLine($"Juego en uso: {SelectedGame?.GameName}");
                     if (SelectedGame is not null)
                     {
-                        ServiceLocator.Instance.FloppyWriter.writeFloppy(SelectedGame, DeviceList[index]);
+                        int result = ServiceLocator.Instance.FloppyWriter.writeFloppy(SelectedGame, DeviceList[index]);
+                        Debug.WriteLine($"Resultado de escritura: {result}");
+
+                        MostrarResultadoCreacion(result, SelectedGame);
+
+                        if (result == 0) {
+                            Frame.Navigate(typeof(MainPage));
+                        }
+
                     }
                 }
+            }
+        }
+
+        private static void MostrarResultadoCreacion(int result, GameViewModel juego)
+        {
+            var mainWindow = (Application.Current as App)?.MainWindow;
+            if (mainWindow is null)
+            {
+                return;
+            }
+
+            switch (result)
+            {
+                case 0:
+                    mainWindow.ShowInfoBar(
+                        $"Juego {juego.GameName} creado con éxito.",
+                        InfoBarSeverity.Success,
+                        "Creación completada");
+                    break;
+                case 1:
+                    mainWindow.ShowInfoBar(
+                        "La memoria seleccionada ya no está disponible.",
+                        InfoBarSeverity.Error,
+                        "Memoria no disponible");
+                    break;
+                case 2:
+                    mainWindow.ShowInfoBar(
+                        "No se pudieron reemplazar game.json o game.floppy.",
+                        InfoBarSeverity.Error,
+                        "No se pudieron reemplazar los archivos");
+                    break;
+                case 3:
+                    mainWindow.ShowInfoBar(
+                        "No se pudieron escribir los archivos en la memoria.",
+                        InfoBarSeverity.Error,
+                        "Error de escritura");
+                    break;
+                case -1:
+                    mainWindow.ShowInfoBar(
+                        $"No hay un generador configurado para {juego.Launcher}.",
+                        InfoBarSeverity.Error,
+                        "Origen no compatible");
+                    break;
+                default:
+                    mainWindow.ShowInfoBar(
+                        $"El módulo de creación devolvió el código {result}.",
+                        InfoBarSeverity.Error,
+                        "No se pudo crear");
+                    break;
             }
         }
 

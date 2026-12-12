@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.WinUI.Helpers;
 using FloppyView.Common;
+using FloppyView.View;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -13,8 +14,10 @@ using System.Text;
 
 namespace FloppyView
 {
-    public sealed partial class SelectGame : Page
+    public sealed partial class SelectGame : Page, IPageTitleProvider
     {
+        public string PageTitle => "Seleccionar juego";
+
         public List<GameViewModel> GamesList { get; set; } = new List<GameViewModel>();
         public SelectGame()
         {

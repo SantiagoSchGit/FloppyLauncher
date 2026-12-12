@@ -8,6 +8,6 @@ namespace FloppyView.Services.FloppyWiter
 {
     internal interface IFloppyWriter
     {
-        public void writeFloppy(GameViewModel juego, DeviceViewModel memoria);
+        public int writeFloppy(GameViewModel juego, DeviceViewModel memoria);
     }
 }

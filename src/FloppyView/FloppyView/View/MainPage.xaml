@@ -9,13 +9,6 @@
     mc:Ignorable="d">
 
     <Grid>
-        <TextBlock
-            Text="MainPage"
-            FontSize="24"
-            FontWeight="Bold"
-            HorizontalAlignment="Center"
-            VerticalAlignment="Top"
-            Margin="0,20,0,0" />
         <Button
             x:Name="MainButton"
             Content="SelectGame"

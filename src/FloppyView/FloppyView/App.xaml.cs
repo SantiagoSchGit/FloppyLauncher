@@ -21,8 +21,7 @@ namespace FloppyView
     /// </summary>
     public partial class App : Application
     {
-        public Frame RootFrame { get; private set; } = new Frame();
-        private Window? _window;
+        public MainWindow? MainWindow { get; private set; }
 
         /// <summary>
         /// Initializes the singleton application object.  This is the first line of authored code
@@ -39,11 +38,9 @@ namespace FloppyView
         /// <param name="args">Details about the launch request and process.</param>
         protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
         {
-            _window = new MainWindow();
-            RootFrame = new Frame();
-            RootFrame.Navigate(typeof(MainPage));
-            _window.Content = RootFrame;
-            _window.Activate();
+            MainWindow = new MainWindow();
+            MainWindow.NavigateTo(typeof(MainPage));
+            MainWindow.Activate();
         }
     }
 }
