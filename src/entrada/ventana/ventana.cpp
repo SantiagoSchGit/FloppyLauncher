@@ -1,4 +1,5 @@
 #include <windows.h>
+#include <dbt.h>
 
 #include "../../aplicacion/ApplicationController.hpp"
 #include "../dispositivos/dispositivo.hpp"
@@ -10,10 +11,18 @@ namespace
 {
     constexpr wchar_t NOMBRE_CLASE_VENTANA[] =
         L"FloppyLauncher.EventWindow";
+    constexpr UINT_PTR ID_TEMPORIZADOR_DISPOSITIVOS = 1;
+    constexpr UINT INTERVALO_ESCANEO_DISPOSITIVOS_MS = 1000;
 
-    ApplicationController* obtenerAplicacion(HWND ventana)
+    struct ContextoVentana
     {
-        return reinterpret_cast<ApplicationController*>(
+        ApplicationController* aplicacion = nullptr;
+        MonitorDispositivos monitor;
+    };
+
+    ContextoVentana* obtenerContexto(HWND ventana)
+    {
+        return reinterpret_cast<ContextoVentana*>(
             GetWindowLongPtrW(ventana, GWLP_USERDATA)
         );
     }
@@ -45,22 +54,32 @@ namespace
 
         case WM_DEVICECHANGE:
         {
-            ApplicationController* aplicacion =
-                obtenerAplicacion(ventana);
+            ContextoVentana* contexto = obtenerContexto(ventana);
 
-            if (aplicacion != nullptr)
+            if (contexto != nullptr && contexto->aplicacion != nullptr)
             {
-                manejarCambioDispositivo(
-                    wParam,
-                    lParam,
-                    *aplicacion
-                );
+                contexto->monitor.actualizar(*contexto->aplicacion);
             }
 
             return TRUE;
         }
 
+        case WM_TIMER:
+        {
+            if (wParam == ID_TEMPORIZADOR_DISPOSITIVOS)
+            {
+                ContextoVentana* contexto = obtenerContexto(ventana);
+                if (contexto != nullptr && contexto->aplicacion != nullptr)
+                {
+                    contexto->monitor.actualizar(*contexto->aplicacion);
+                }
+            }
+
+            return 0;
+        }
+
         case WM_DESTROY:
+            KillTimer(ventana, ID_TEMPORIZADOR_DISPOSITIVOS);
             PostQuitMessage(0);
             return 0;
 
@@ -93,6 +112,7 @@ int ejecutarBucleMensajes(ApplicationController& aplicacion)
     }
 
     // No usamos WS_VISIBLE: la ventana permanece invisible.
+    ContextoVentana contexto{ &aplicacion };
     HWND ventana = CreateWindowExW(
         0,
         NOMBRE_CLASE_VENTANA,
@@ -105,13 +125,21 @@ int ejecutarBucleMensajes(ApplicationController& aplicacion)
         nullptr,
         nullptr,
         instancia,
-        &aplicacion
+        &contexto
     );
 
     if (ventana == nullptr)
     {
         return 1;
     }
+
+    SetTimer(
+        ventana,
+        ID_TEMPORIZADOR_DISPOSITIVOS,
+        INTERVALO_ESCANEO_DISPOSITIVOS_MS,
+        nullptr
+    );
+    contexto.monitor.actualizar(aplicacion);
 
     MSG mensaje{};
     BOOL resultado;

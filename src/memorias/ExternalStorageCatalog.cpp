@@ -51,11 +51,12 @@ ExternalStorageCatalog::obtenerMemorias() const
         }
 
         wchar_t nombre[MAX_PATH]{};
+        DWORD numeroSerie = 0;
         GetVolumeInformationW(
             ruta.c_str(),
             nombre,
             MAX_PATH,
-            nullptr,
+            &numeroSerie,
             nullptr,
             nullptr,
             nullptr,
@@ -85,6 +86,7 @@ ExternalStorageCatalog::obtenerMemorias() const
         memoria.nombre = nombre;
         memoria.capacidadTotalBytes = capacidadTotal.QuadPart;
         memoria.espacioLibreBytes = espacioLibre.QuadPart;
+        memoria.numeroSerie = numeroSerie;
 
         memorias.push_back(std::move(memoria));
     }

@@ -1,11 +1,18 @@
 #pragma once
 
-#include <windows.h>
+#include <map>
+#include <string>
+
+#include "../../memorias/ExternalStorageCatalog.hpp"
 
 class ApplicationController;
 
-void manejarCambioDispositivo(
-    WPARAM evento,
-    LPARAM datos,
-    ApplicationController& aplicacion
-);
+class MonitorDispositivos
+{
+public:
+    void actualizar(ApplicationController& aplicacion);
+
+private:
+    ExternalStorageCatalog catalogo_;
+    std::map<std::wstring, ExternalStorage> unidadesActuales_;
+};
