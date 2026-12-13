@@ -1,73 +1,68 @@
-#include <iostream>
+#include "dispositivo.hpp"
 
-#include <windows.h>
-#include <dbt.h>
+#include <string>
+#include <utility>
 
 #include "../../aplicacion/ApplicationController.hpp"
 #include "../../infraestructura/logger/Logger.hpp"
-#include "dispositivo.hpp"
 
-void manejarCambioDispositivo(
-    WPARAM evento,
-    LPARAM datos,
-    ApplicationController& aplicacion
-)
+namespace
 {
-    if (evento != DBT_DEVICEARRIVAL &&
-        evento != DBT_DEVICEREMOVECOMPLETE)
+    std::string etiquetaUnidad(const std::wstring& ruta)
     {
-        return;
-    }
-
-    if (datos == 0)
-    {
-        return;
-    }
-
-    auto* cabecera =
-        reinterpret_cast<PDEV_BROADCAST_HDR>(datos);
-
-    if (cabecera->dbch_devicetype != DBT_DEVTYP_VOLUME)
-    {
-        return;
-    }
-
-    auto* volumen =
-        reinterpret_cast<PDEV_BROADCAST_VOLUME>(datos);
-
-    for (int unidad = 0; unidad < 26; ++unidad)
-    {
-        if ((volumen->dbcv_unitmask & (1u << unidad)) == 0)
+        if (ruta.empty())
         {
-            continue;
+            return "unidad desconocida";
         }
 
-        wchar_t ruta[] = {
-            static_cast<wchar_t>(L'A' + unidad),
-            L':',
-            L'\\',
-            L'\0'
-        };
+        return std::string(1, static_cast<char>(ruta[0])) + ":\\";
+    }
 
-        if (evento == DBT_DEVICEARRIVAL)
+    std::string describirUnidad(const ExternalStorage& unidad)
+    {
+        return etiquetaUnidad(unidad.ruta) + " (" +
+            std::to_string(unidad.capacidadTotalBytes) + " bytes)";
+    }
+}
+
+void MonitorDispositivos::actualizar(ApplicationController& aplicacion)
+{
+    std::map<std::wstring, ExternalStorage> unidadesNuevas;
+
+    for (ExternalStorage& unidad : catalogo_.obtenerMemorias())
+    {
+        const auto anterior = unidadesActuales_.find(unidad.ruta);
+
+        if (anterior == unidadesActuales_.end())
         {
-            std::wcout
-                << L"Unidad conectada: "
-                << ruta
-                << std::endl;
-
-            Logger::info("Unidad conectada.");
-
-            aplicacion.procesarUnidad(ruta);
+            Logger::info("Unidad conectada: " + describirUnidad(unidad));
+            aplicacion.procesarUnidad(unidad.ruta);
         }
-        else
+        else if (anterior->second.capacidadTotalBytes != unidad.capacidadTotalBytes ||
+                 (anterior->second.numeroSerie != 0 && unidad.numeroSerie != 0 &&
+                  anterior->second.numeroSerie != unidad.numeroSerie))
         {
-            std::wcout
-                << L"Unidad desconectada: "
-                << ruta
-                << std::endl;
+            Logger::info(
+                "Cambio de medio o capacidad en " + etiquetaUnidad(unidad.ruta) +
+                ". Antes: " +
+                std::to_string(anterior->second.capacidadTotalBytes) +
+                " bytes; ahora: " +
+                std::to_string(unidad.capacidadTotalBytes) + " bytes."
+            );
+            aplicacion.procesarUnidad(unidad.ruta);
+        }
 
-            Logger::info("Unidad desconectada.");
+        const std::wstring ruta = unidad.ruta;
+        unidadesNuevas.emplace(ruta, std::move(unidad));
+    }
+
+    for (const auto& [ruta, unidadAnterior] : unidadesActuales_)
+    {
+        if (unidadesNuevas.find(ruta) == unidadesNuevas.end())
+        {
+            Logger::info("Unidad desconectada: " + describirUnidad(unidadAnterior));
         }
     }
+
+    unidadesActuales_ = std::move(unidadesNuevas);
 }
