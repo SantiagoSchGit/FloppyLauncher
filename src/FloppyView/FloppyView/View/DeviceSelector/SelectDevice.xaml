@@ -5,27 +5,41 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:FloppyView"
     xmlns:views="using:FloppyView">
-    <Grid>
-        <ItemsRepeater
-            x:Name="ItemsRepeater"
-            ItemsSource="{x:Bind DeviceList}"
-            Margin="20">
-            <ItemsRepeater.Layout>
-                <StackLayout Orientation="Vertical" />
-            </ItemsRepeater.Layout>
-            <ItemsRepeater.ItemTemplate>
-                <DataTemplate x:DataType="local:DeviceViewModel">
-                    <views:DeviceCardView
-                        IsTapEnabled="True"
-                        Tapped="DeviceCardView_Tapped" />
-                </DataTemplate>
-            </ItemsRepeater.ItemTemplate>
-        </ItemsRepeater>
+    <Grid RowDefinitions="Auto,*">
         <Button
             Content="Go Back"
             HorizontalAlignment="Left"
-            VerticalAlignment="Top"
             Margin="20"
+            Grid.Row="0"
             Click="BackButton_Click" />
+        <ScrollViewer
+            Grid.Row="1"
+            VerticalScrollBarVisibility="Auto"
+            VerticalScrollMode="Auto"
+            HorizontalScrollBarVisibility="Disabled"
+            ZoomMode="Disabled">
+            <ItemsRepeater
+                x:Name="ItemsRepeater"
+                ItemsSource="{x:Bind DeviceList}"
+                Margin="20">
+                <ItemsRepeater.Layout>
+                    <UniformGridLayout
+                        Orientation="Horizontal"
+                        MinItemWidth="320"
+                        MinItemHeight="250"
+                        MinColumnSpacing="0"
+                        MinRowSpacing="0"
+                        ItemsStretch="Fill" />
+                </ItemsRepeater.Layout>
+                <ItemsRepeater.ItemTemplate>
+                    <DataTemplate x:DataType="local:DeviceViewModel">
+                        <views:DeviceCardView
+                            IsTapEnabled="True"
+                            Margin="8"
+                            Tapped="DeviceCardView_Tapped" />
+                    </DataTemplate>
+                </ItemsRepeater.ItemTemplate>
+            </ItemsRepeater>
+        </ScrollViewer>
     </Grid>
 </Page>

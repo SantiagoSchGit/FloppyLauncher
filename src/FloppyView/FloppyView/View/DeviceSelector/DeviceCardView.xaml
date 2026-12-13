@@ -5,14 +5,14 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Grid Padding="12">
         <StackPanel Spacing="4">
-            <TextBlock Text="Nombre del dispositivo:" />
-            <TextBlock Text="{Binding DeviceName}" />
-            <TextBlock Text="Ruta del dispositivo:" />
-            <TextBlock Text="{Binding DevicePath}" />
-            <TextBlock Text="Espacio libre (MB):" />
-            <TextBlock Text="{Binding FreeSpace}" />
-            <TextBlock Text="Espacio utilizado (MB):" />
-            <TextBlock Text="{Binding UsedSpace}" />
+            <TextBlock Text="Nombre del dispositivo:" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding DeviceName}" TextWrapping="Wrap" />
+            <TextBlock Text="Ruta del dispositivo:" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding DevicePath}" TextWrapping="Wrap" />
+            <TextBlock Text="Espacio libre (MB):" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding FreeSpace}" TextWrapping="Wrap" />
+            <TextBlock Text="Espacio utilizado (MB):" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding UsedSpace}" TextWrapping="Wrap" />
         </StackPanel>
     </Grid>
 </UserControl>

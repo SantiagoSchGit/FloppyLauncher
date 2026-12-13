@@ -5,10 +5,10 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Grid Padding="12">
         <StackPanel Spacing="4">
-            <TextBlock Text="Nombre del juego:" />
-            <TextBlock Text="{Binding GameName}" />
-            <TextBlock Text="Launcher:" />
-            <TextBlock Text="{Binding Launcher}" />
+            <TextBlock Text="Nombre del juego:" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding GameName}" TextWrapping="Wrap" />
+            <TextBlock Text="Launcher:" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Launcher}" TextWrapping="Wrap" />
         </StackPanel>
     </Grid>
 </UserControl>

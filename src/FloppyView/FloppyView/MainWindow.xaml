@@ -13,19 +13,23 @@
         <MicaBackdrop />
     </Window.SystemBackdrop>
 
-    <Grid>
+    <Grid RowDefinitions="Auto,*">
         <TextBlock
             x:Name="TitleTextBlock"
             Text="FloppyView"
             FontSize="24"
             FontWeight="Bold"
+            Grid.Row="0"
             Margin="0,20,0,0" />
-        <Frame x:Name="RootFrame"/>
+        <Frame
+            x:Name="RootFrame"
+            Grid.Row="1" />
         <InfoBar
             x:Name="OperationSucces"
             IsOpen="False"
             IsClosable="True"
             HorizontalAlignment="Center"
-            VerticalAlignment="Top" />
+            VerticalAlignment="Top"
+            Grid.RowSpan="2" />
     </Grid>
 </Window>

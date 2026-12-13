@@ -6,20 +6,33 @@
     xmlns:local="using:FloppyView"
     xmlns:views="using:FloppyView">
     <Grid>
-        <ItemsRepeater
-            x:Name="ItemsRepeater"
-            ItemsSource="{x:Bind GamesList}"
-            Margin="20">
-            <ItemsRepeater.Layout>
-                <StackLayout Orientation="Vertical" />
-            </ItemsRepeater.Layout>
-            <ItemsRepeater.ItemTemplate>
-                <DataTemplate x:DataType="local:GameViewModel">
-                    <views:GameCardView
-                        IsTapEnabled="True"
-                        Tapped="GameCardView_Tapped" />
-                </DataTemplate>
-            </ItemsRepeater.ItemTemplate>
-        </ItemsRepeater>
+        <ScrollViewer
+            VerticalScrollBarVisibility="Auto"
+            VerticalScrollMode="Auto"
+            HorizontalScrollBarVisibility="Disabled"
+            ZoomMode="Disabled">
+            <ItemsRepeater
+                x:Name="ItemsRepeater"
+                ItemsSource="{x:Bind GamesList}"
+                Margin="20">
+                <ItemsRepeater.Layout>
+                    <UniformGridLayout
+                        Orientation="Horizontal"
+                        MinItemWidth="320"
+                        MinItemHeight="180"
+                        MinColumnSpacing="0"
+                        MinRowSpacing="0"
+                        ItemsStretch="Fill" />
+                </ItemsRepeater.Layout>
+                <ItemsRepeater.ItemTemplate>
+                    <DataTemplate x:DataType="local:GameViewModel">
+                        <views:GameCardView
+                            IsTapEnabled="True"
+                            Margin="8"
+                            Tapped="GameCardView_Tapped" />
+                    </DataTemplate>
+                </ItemsRepeater.ItemTemplate>
+            </ItemsRepeater>
+        </ScrollViewer>
     </Grid>
 </Page>
