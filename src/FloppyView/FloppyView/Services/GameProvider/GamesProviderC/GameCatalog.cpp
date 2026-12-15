@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <windows.h>
 
+#include "EpicGameProvider.hpp"
 #include "MicrosoftStoreGameProvider.hpp"
 #include "SteamGameProvider.hpp"
 
@@ -50,6 +51,10 @@ GameCatalog::GameCatalog()
 {
     proveedores_.push_back(
         std::make_unique<SteamGameProvider>()
+    );
+
+    proveedores_.push_back(
+        std::make_unique<EpicGameProvider>()
     );
 
     proveedores_.push_back(
