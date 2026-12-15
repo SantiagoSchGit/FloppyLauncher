@@ -1,4 +1,4 @@
-#include "ExternalStorageCatalog.hpp"
+#include "RemovableDeviceScanner.hpp"
 
 #include <utility>
 #include <windows.h>
@@ -20,15 +20,15 @@ namespace
     }
 }
 
-std::vector<ExternalStorage>
-ExternalStorageCatalog::obtenerMemorias() const
+std::vector<UnidadDetectada>
+RemovableDeviceScanner::obtenerUnidades() const
 {
-    std::vector<ExternalStorage> memorias;
+    std::vector<UnidadDetectada> unidadesDetectadas;
     const DWORD unidades = GetLogicalDrives();
 
     if (unidades == 0)
     {
-        return memorias;
+        return unidadesDetectadas;
     }
 
     for (DWORD indice = 0;
@@ -81,15 +81,15 @@ ExternalStorageCatalog::obtenerMemorias() const
             continue;
         }
 
-        ExternalStorage memoria;
+        UnidadDetectada memoria;
         memoria.ruta = ruta;
         memoria.nombre = nombre;
         memoria.capacidadTotalBytes = capacidadTotal.QuadPart;
         memoria.espacioLibreBytes = espacioLibre.QuadPart;
         memoria.numeroSerie = numeroSerie;
 
-        memorias.push_back(std::move(memoria));
+        unidadesDetectadas.push_back(std::move(memoria));
     }
 
-    return memorias;
+    return unidadesDetectadas;
 }

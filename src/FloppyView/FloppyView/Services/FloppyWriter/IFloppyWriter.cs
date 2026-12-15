@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace FloppyView.Services.FloppyWiter
+namespace FloppyView.Services.FloppyWriter
 {
     internal interface IFloppyWriter
     {

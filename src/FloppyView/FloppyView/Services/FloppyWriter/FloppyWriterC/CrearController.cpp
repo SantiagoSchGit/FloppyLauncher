@@ -3,10 +3,10 @@
 #include <string>
 #include <windows.h>
 
-#include "../../../../../../src/catalogo/JuegoLocal.hpp"
-#include "../../../../../../src/creacion/GameConfigFactory.hpp"
-#include "../../../../../../src/creacion/FloppyWriter.hpp"
-#include "../../../../../../src/memorias/ExternalStorage.hpp"
+#include "GameConfigFactory.hpp"
+#include "FloppyWriter.hpp"
+#include "ExternalStorage.hpp"
+#include "JuegoLocal.hpp"
 
 namespace
 {

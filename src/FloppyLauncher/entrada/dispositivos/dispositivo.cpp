@@ -18,7 +18,7 @@ namespace
         return std::string(1, static_cast<char>(ruta[0])) + ":\\";
     }
 
-    std::string describirUnidad(const ExternalStorage& unidad)
+    std::string describirUnidad(const UnidadDetectada& unidad)
     {
         return etiquetaUnidad(unidad.ruta) + " (" +
             std::to_string(unidad.capacidadTotalBytes) + " bytes)";
@@ -27,9 +27,9 @@ namespace
 
 void MonitorDispositivos::actualizar(ApplicationController& aplicacion)
 {
-    std::map<std::wstring, ExternalStorage> unidadesNuevas;
+    std::map<std::wstring, UnidadDetectada> unidadesNuevas;
 
-    for (ExternalStorage& unidad : catalogo_.obtenerMemorias())
+    for (UnidadDetectada& unidad : escaner_.obtenerUnidades())
     {
         const auto anterior = unidadesActuales_.find(unidad.ruta);
 

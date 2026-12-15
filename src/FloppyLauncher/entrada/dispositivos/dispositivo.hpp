@@ -3,7 +3,7 @@
 #include <map>
 #include <string>
 
-#include "../../memorias/ExternalStorageCatalog.hpp"
+#include "RemovableDeviceScanner.hpp"
 
 class ApplicationController;
 
@@ -13,6 +13,6 @@ public:
     void actualizar(ApplicationController& aplicacion);
 
 private:
-    ExternalStorageCatalog catalogo_;
-    std::map<std::wstring, ExternalStorage> unidadesActuales_;
+    RemovableDeviceScanner escaner_;
+    std::map<std::wstring, UnidadDetectada> unidadesActuales_;
 };

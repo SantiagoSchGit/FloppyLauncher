@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <string>
 
-struct ExternalStorage
+struct UnidadDetectada
 {
     std::wstring ruta;
     std::wstring nombre;

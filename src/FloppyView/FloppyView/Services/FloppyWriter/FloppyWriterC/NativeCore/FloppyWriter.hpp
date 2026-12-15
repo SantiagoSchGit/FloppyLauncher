@@ -2,7 +2,7 @@
 
 #include <string>
 
-#include "../memorias/ExternalStorage.hpp"
+#include "ExternalStorage.hpp"
 
 enum class ResultadoCreacion
 {

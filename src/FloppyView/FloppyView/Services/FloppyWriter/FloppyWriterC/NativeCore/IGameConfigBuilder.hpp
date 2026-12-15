@@ -2,7 +2,7 @@
 
 #include <string>
 
-#include "../catalogo/JuegoLocal.hpp"
+#include "JuegoLocal.hpp"
 
 class IGameConfigBuilder
 {

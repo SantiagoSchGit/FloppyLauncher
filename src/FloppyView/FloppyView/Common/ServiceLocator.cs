@@ -1,6 +1,6 @@
-﻿using FloppyView.Services.DeviceProvider;
-using FloppyView.Services.FloppyWiter;
-using FloppyView.Services.FloppyWiter.FloppyWriterC;
+using FloppyView.Services.DeviceProvider;
+using FloppyView.Services.FloppyWriter;
+using FloppyView.Services.FloppyWriter.FloppyWriterC;
 using FloppyView.Services.GameProvider;
 using System;
 using System.Collections.Generic;

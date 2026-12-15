@@ -2,7 +2,7 @@
 using FloppyView.Services.GameProvider;
 using System.Runtime.InteropServices;
 
-namespace FloppyView.Services.FloppyWiter.FloppyWriterC
+namespace FloppyView.Services.FloppyWriter.FloppyWriterC
 {
     internal class FloppyWriterC : IFloppyWriter
     {
