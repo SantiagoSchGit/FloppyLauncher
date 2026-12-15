@@ -5,8 +5,15 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:FloppyView"
     xmlns:views="using:FloppyView">
-    <Grid>
+    <Grid RowDefinitions="Auto,*">
+        <Button
+            Content="Go Back"
+            HorizontalAlignment="Left"
+            Margin="20"
+            Grid.Row="0"
+            Click="BackButton_Click" />
         <ScrollViewer
+            Grid.Row="1"
             VerticalScrollBarVisibility="Auto"
             VerticalScrollMode="Auto"
             HorizontalScrollBarVisibility="Disabled"

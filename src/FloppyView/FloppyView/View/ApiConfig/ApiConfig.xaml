@@ -11,8 +11,10 @@
     <Grid>
         <StackPanel Width="500" Spacing="16" HorizontalAlignment="Center" VerticalAlignment="Center">
             <TextBox x:Name="SteamApiKeyTextBox" Header="Steam API key" PlaceholderText="Enter your Steam API key" />
-            <TextBox x:Name="EpicApiKeyTextBox" Header="Epic Games API key" PlaceholderText="Enter your Epic Games API key" />
-            <Button x:Name="SaveApiKeysButton" Content="Save API keys" HorizontalAlignment="Right" Click="SaveApiKeysButton_Click" />
+            <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
+                <Button x:Name="CancelButton" Content="Cancel" Click="CancelButton_Click" />
+                <Button x:Name="SaveApiKeysButton" Content="Save Steam API key" Click="SaveApiKeysButton_Click" />
+            </StackPanel>
         </StackPanel>
     </Grid>
 </Page>
