@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <windows.h>
 
+#include "EpicGameProvider.hpp"
 #include "MicrosoftStoreGameProvider.hpp"
 #include "SteamGameProvider.hpp"
 
@@ -50,6 +51,10 @@ GameCatalog::GameCatalog()
 {
     proveedores_.push_back(
         std::make_unique<SteamGameProvider>()
+    );
+
+    proveedores_.push_back(
+        std::make_unique<EpicGameProvider>()
     );
 
     proveedores_.push_back(
@@ -124,7 +129,8 @@ extern "C" __declspec(dllexport) int copiarJuegos(JuegoLocalNative* destino, int
             datos.nombres[i].c_str(),
             datos.origenes[i].c_str(),
             datos.familias[i].c_str(),
-            datos.aplicaciones[i].c_str()
+                datos.aplicaciones[i].c_str(),
+                juegos[i].instalado ? 1 : 0
         });
     }
 

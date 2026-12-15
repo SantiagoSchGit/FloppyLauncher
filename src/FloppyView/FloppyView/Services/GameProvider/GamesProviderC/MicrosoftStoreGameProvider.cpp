@@ -127,6 +127,7 @@ MicrosoftStoreGameProvider::obtenerJuegos() const
             juego.origen = "microsoft_store";
             juego.rutaInstalacion = instalacion;
             juego.rutaImagen = encontrarImagen(instalacion);
+            juego.instalado = true;
 
             juegos.push_back(std::move(juego));
         }

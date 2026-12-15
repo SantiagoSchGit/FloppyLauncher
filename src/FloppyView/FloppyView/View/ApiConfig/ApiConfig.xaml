@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="FloppyView.View.ApiConfig.ApiConfig"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="using:FloppyView.View.ApiConfig"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid>
+        <StackPanel Width="500" Spacing="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <TextBox x:Name="SteamApiKeyTextBox" Header="Steam API key" PlaceholderText="Enter your Steam API key" />
+            <TextBox x:Name="EpicApiKeyTextBox" Header="Epic Games API key" PlaceholderText="Enter your Epic Games API key" />
+            <Button x:Name="SaveApiKeysButton" Content="Save API keys" HorizontalAlignment="Right" Click="SaveApiKeysButton_Click" />
+        </StackPanel>
+    </Grid>
+</Page>

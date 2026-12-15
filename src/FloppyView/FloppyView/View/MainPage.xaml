@@ -16,5 +16,13 @@
             VerticalAlignment="Center"
             Margin="0,0,0,20" 
             Click="OpenGameSelector_Click"/>
+
+        <Button
+            x:Name="ApiConfig"
+            Content="ApiConfig"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Center"
+            Margin="0,0,0,20" 
+            Click="OpenApiConfig_Click"/>
     </Grid>
 </Page>

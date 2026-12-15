@@ -24,5 +24,8 @@ namespace FloppyView
 
         [ObservableProperty]
         public partial string MicrosoftApplicationId { get; set; } = string.Empty;
+
+        [ObservableProperty]
+        public partial bool Installed { get; set; }
     }
 }

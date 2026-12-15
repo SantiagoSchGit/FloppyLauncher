@@ -7,8 +7,7 @@
 ; (To generate a new GUID, click Tools | Generate GUID inside the IDE.)
 AppId={{1DBE6FB4-11A6-488E-AEAF-77E45E0736C2}
 AppName=Floppy
-AppVersion=v1.1
-;AppVerName={cm:NameAndVersion,FloppyLauncher,v1.1}
+AppVersion=1.2.0
 AppPublisher=My Company, Inc.
 AppPublisherURL=https://www.example.com/
 AppSupportURL=https://www.example.com/
@@ -43,7 +42,9 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Name: "autostart"; Description: "{cm:AutoStartTask}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [Files]
-Source: "..\src\FloppyView\FloppyView\bin\Release\net10.0-windows10.0.26100.0\win-x64\publish\FloppyView.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\src\FloppyView\FloppyView\bin\win_x64\publish\FloppyView.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\src\FloppyView\FloppyView\bin\x64\Release\net10.0-windows10.0.26100.0\win-x64\prueba.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\src\FloppyView\FloppyView\bin\x64\Release\net10.0-windows10.0.26100.0\win-x64\ExternalStorageCatalog.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\build\FloppyLauncher.exe"; DestDir: "{app}"; Flags: ignoreversion
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files.
 

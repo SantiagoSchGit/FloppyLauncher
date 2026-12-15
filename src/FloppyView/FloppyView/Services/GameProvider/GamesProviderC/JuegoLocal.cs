@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace FloppyView.Services.GameProvider
 {
-    // Layout compartido con C++: cinco punteros wchar_t, en el mismo orden.
+    // Layout compartido con C++: cinco punteros wchar_t y un entero instalado.
     [StructLayout(LayoutKind.Sequential)]
     public struct JuegoLocal : IDisposable
     {
@@ -11,6 +11,7 @@ namespace FloppyView.Services.GameProvider
         public IntPtr origen;
         public IntPtr microsoftPackageFamilyName;
         public IntPtr microsoftApplicationId;
+        public int instalado;
 
         public JuegoLocal(GameViewModel juego)
         {
@@ -21,6 +22,7 @@ namespace FloppyView.Services.GameProvider
                 juego.MicrosoftPackageFamilyName ?? string.Empty);
             microsoftApplicationId = Marshal.StringToHGlobalUni(
                 juego.MicrosoftApplicationId ?? string.Empty);
+            instalado = juego.Installed ? 1 : 0;
         }
 
         public void Dispose()
