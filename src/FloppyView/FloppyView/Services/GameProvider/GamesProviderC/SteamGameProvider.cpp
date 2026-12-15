@@ -21,6 +21,8 @@
 #include <winrt/Windows.Foundation.Collections.h>
 #include <winrt/Windows.Data.Json.h>
 
+#include "../../../Common/logger/Logger.hpp"
+
 namespace
 {
     namespace fs = std::filesystem;
@@ -330,6 +332,9 @@ namespace
         }
 
         std::size_t posicion = posicionUsuarios + 2;
+        std::vector<std::string> steamIdsEncontrados;
+        std::optional<std::string> steamIdMasReciente;
+
         while (posicion < tokens.size() && tokens[posicion] != "}")
         {
             const std::string steamId = tokens[posicion++];
@@ -363,10 +368,42 @@ namespace
                 ++posicion;
             }
 
-            if (esReciente && esSteamId64(steamId))
+            if (esSteamId64(steamId))
             {
-                return steamId;
+                steamIdsEncontrados.push_back(steamId);
+                if (esReciente)
+                {
+                    steamIdMasReciente = steamId;
+                }
             }
+        }
+
+        if (steamIdMasReciente)
+        {
+            return steamIdMasReciente;
+        }
+
+        if (steamIdsEncontrados.size() == 1)
+        {
+            Logger::info(
+                "Steam: loginusers.vdf no marca MostRecent=1; "
+                "se usará la única cuenta encontrada."
+            );
+            return steamIdsEncontrados.front();
+        }
+
+        if (steamIdsEncontrados.size() > 1)
+        {
+            Logger::error(
+                "Steam: hay varias cuentas en loginusers.vdf y ninguna está "
+                "marcada como MostRecent=1."
+            );
+        }
+        else
+        {
+            Logger::error(
+                "Steam: loginusers.vdf no contiene claves de cuenta SteamID64 válidas."
+            );
         }
 
         return std::nullopt;
@@ -377,6 +414,7 @@ namespace
         const auto rutaSteam = encontrarSteam();
         if (!rutaSteam)
         {
+            Logger::error("Steam: no se pudo detectar la carpeta de instalación.");
             return std::nullopt;
         }
 
@@ -386,6 +424,9 @@ namespace
 
         if (!contenido)
         {
+            Logger::error(
+                "Steam: no se pudo leer la carpeta Steam\\config\\loginusers.vdf."
+            );
             return std::nullopt;
         }
 
@@ -435,6 +476,15 @@ namespace
         WinHttpHandle& operator=(const WinHttpHandle&) = delete;
     };
 
+    void registrarErrorWinHttp(const char* operacion)
+    {
+        const DWORD codigoError = GetLastError();
+        Logger::error(
+            std::string("Steam API: fallo en ") + operacion +
+            " (WinHTTP " + std::to_string(codigoError) + ")"
+        );
+    }
+
     class WinrtApartmentScope
     {
     public:
@@ -482,8 +532,11 @@ namespace
                     (caracter >= L'A' && caracter <= L'F');
             }))
         {
+            Logger::error("Steam API: la key guardada no tiene el formato esperado.");
             return std::nullopt;
         }
+
+        Logger::info("Steam API: iniciando consulta de juegos owned.");
 
         const std::wstring steamIdWide(steamId.begin(), steamId.end());
         const std::wstring ruta =
@@ -501,6 +554,7 @@ namespace
 
         if (!sesion.valor)
         {
+            registrarErrorWinHttp("abrir la sesión HTTP");
             return std::nullopt;
         }
 
@@ -515,6 +569,7 @@ namespace
 
         if (!conexion.valor)
         {
+            registrarErrorWinHttp("conectar con api.steampowered.com");
             return std::nullopt;
         }
 
@@ -528,8 +583,13 @@ namespace
             WINHTTP_FLAG_SECURE
         ));
 
-        if (!solicitud.valor ||
-            !WinHttpSendRequest(
+        if (!solicitud.valor)
+        {
+            registrarErrorWinHttp("crear la solicitud");
+            return std::nullopt;
+        }
+
+        if (!WinHttpSendRequest(
                 solicitud.valor,
                 WINHTTP_NO_ADDITIONAL_HEADERS,
                 0,
@@ -537,9 +597,15 @@ namespace
                 0,
                 0,
                 0
-            ) ||
-            !WinHttpReceiveResponse(solicitud.valor, nullptr))
+            ))
         {
+            registrarErrorWinHttp("enviar la solicitud");
+            return std::nullopt;
+        }
+
+        if (!WinHttpReceiveResponse(solicitud.valor, nullptr))
+        {
+            registrarErrorWinHttp("recibir la respuesta");
             return std::nullopt;
         }
 
@@ -552,10 +618,21 @@ namespace
                 &codigoEstado,
                 &tamanoCodigoEstado,
                 WINHTTP_NO_HEADER_INDEX
-            ) || codigoEstado != HTTP_STATUS_OK)
+            ))
         {
+            registrarErrorWinHttp("leer el código HTTP de respuesta");
             return std::nullopt;
         }
+
+        if (codigoEstado != HTTP_STATUS_OK)
+        {
+            Logger::error(
+                "Steam API: respuesta HTTP " + std::to_string(codigoEstado) + "."
+            );
+            return std::nullopt;
+        }
+
+        Logger::info("Steam API: estado HTTP 200.");
 
         constexpr std::size_t TAMANO_MAXIMO_RESPUESTA = 16 * 1024 * 1024;
         std::string respuesta;
@@ -565,6 +642,7 @@ namespace
             DWORD disponibles = 0;
             if (!WinHttpQueryDataAvailable(solicitud.valor, &disponibles))
             {
+                registrarErrorWinHttp("consultar el tamaño de la respuesta");
                 return std::nullopt;
             }
 
@@ -575,6 +653,7 @@ namespace
 
             if (respuesta.size() + disponibles > TAMANO_MAXIMO_RESPUESTA)
             {
+                Logger::error("Steam API: la respuesta excede el límite de tamaño.");
                 return std::nullopt;
             }
 
@@ -589,12 +668,17 @@ namespace
                     &leidos
                 ))
             {
+                registrarErrorWinHttp("leer el cuerpo de la respuesta");
                 return std::nullopt;
             }
 
             respuesta.resize(inicio + leidos);
         }
 
+        Logger::info(
+            "Steam API: respuesta recibida (" +
+            std::to_string(respuesta.size()) + " bytes)."
+        );
         return respuesta;
     }
 
@@ -613,16 +697,47 @@ namespace
 
             if (!raiz.HasKey(L"response"))
             {
+                Logger::error("Steam API: el JSON no contiene el objeto 'response'.");
                 return juegos;
             }
 
             const auto response = raiz.GetNamedObject(L"response");
             if (!response.HasKey(L"games"))
             {
+                if (response.HasKey(L"game_count"))
+                {
+                    const auto gameCount = response.GetNamedValue(L"game_count");
+                    if (gameCount.ValueType() ==
+                        winrt::Windows::Data::Json::JsonValueType::Number)
+                    {
+                        Logger::info(
+                            "Steam API: game_count=" +
+                            std::to_string(static_cast<int>(gameCount.GetNumber())) +
+                            "; la API no incluyó la lista 'games'."
+                        );
+                    }
+                }
+                else
+                {
+                    Logger::error("Steam API: la respuesta no contiene 'games' ni 'game_count'.");
+                }
                 return juegos;
             }
 
             const auto juegosJson = response.GetNamedArray(L"games");
+            if (response.HasKey(L"game_count"))
+            {
+                const auto gameCount = response.GetNamedValue(L"game_count");
+                if (gameCount.ValueType() ==
+                    winrt::Windows::Data::Json::JsonValueType::Number)
+                {
+                    Logger::info(
+                        "Steam API: game_count=" +
+                        std::to_string(static_cast<int>(gameCount.GetNumber())) +
+                        "; entradas JSON=" + std::to_string(juegosJson.Size()) + "."
+                    );
+                }
+            }
             for (std::uint32_t indice = 0; indice < juegosJson.Size(); ++indice)
             {
                 try
@@ -679,9 +794,14 @@ namespace
         }
         catch (...)
         {
+            Logger::error("Steam API: no se pudo interpretar el JSON de juegos.");
             return {};
         }
 
+        Logger::info(
+            "Steam API: juegos owned mapeados: " +
+            std::to_string(juegos.size()) + "."
+        );
         return juegos;
     }
 }
@@ -703,8 +823,11 @@ std::vector<JuegoLocal> SteamGameProvider::obtenerJuegosDescargados() const
 
     if (!rutaSteam.has_value())
     {
+        Logger::info("Steam local: no se encontró la instalación de Steam.");
         return juegos;
     }
+
+    Logger::info("Steam local: instalación detectada; leyendo manifiestos de bibliotecas.");
 
     std::vector<fs::path> bibliotecas = {
         *rutaSteam
@@ -746,6 +869,7 @@ std::vector<JuegoLocal> SteamGameProvider::obtenerJuegosDescargados() const
     }
 
     std::unordered_set<std::string> idsEncontrados;
+    std::size_t manifiestosEncontrados = 0;
 
     for (const fs::path& biblioteca : bibliotecas)
     {
@@ -764,6 +888,8 @@ std::vector<JuegoLocal> SteamGameProvider::obtenerJuegosDescargados() const
             {
                 continue;
             }
+
+            ++manifiestosEncontrados;
 
             const auto contenido = leerArchivo(entrada.path());
 
@@ -798,31 +924,64 @@ std::vector<JuegoLocal> SteamGameProvider::obtenerJuegosDescargados() const
         }
     }
 
+    Logger::info(
+        "Steam local: manifiestos encontrados=" +
+        std::to_string(manifiestosEncontrados) + ", juegos instalados=" +
+        std::to_string(juegos.size()) + "."
+    );
+
     return juegos;
 }
 
 std::vector<JuegoLocal> SteamGameProvider::obtenerJuegosOwned() const
 {
     const auto apiKey = ApiKeyReader::leerApiKey(L"Steam");
-    const auto steamId = obtenerSteamIdMasReciente();
-
-    if (!apiKey || apiKey->empty() || !steamId)
+    if (!apiKey || apiKey->empty())
     {
+        Logger::info("Steam API: no hay una key guardada; se omite la consulta owned.");
+        return {};
+    }
+    Logger::info(
+        "Steam API: key encontrada (" + std::to_string(apiKey->size()) +
+        " caracteres); contenido oculto."
+    );
+
+    const auto steamId = obtenerSteamIdMasReciente();
+    if (!steamId)
+    {
+        Logger::error(
+            "Steam API: no se encontró un SteamID64 reciente en "
+            "config\\loginusers.vdf."
+        );
         return {};
     }
 
+    Logger::info(
+        "Steam API: SteamID64 encontrado (termina en " +
+        steamId->substr(steamId->size() - 4) + "); consultando GetOwnedGames."
+    );
     const auto respuesta = solicitarJuegosOwned(*apiKey, *steamId);
     if (!respuesta)
     {
+        Logger::error("Steam API: la consulta GetOwnedGames no devolvió una respuesta válida.");
         return {};
     }
 
-    return mapearJuegosOwnedJson(*respuesta);
+    const auto juegosOwned = mapearJuegosOwnedJson(*respuesta);
+    if (juegosOwned.empty())
+    {
+        Logger::info(
+            "Steam API: la respuesta no contiene juegos owned visibles "
+            "o la biblioteca está vacía."
+        );
+    }
+    return juegosOwned;
 }
 
 std::vector<JuegoLocal> SteamGameProvider::obtenerJuegos() const
 {
     std::vector<JuegoLocal> juegos = obtenerJuegosDescargados();
+    const std::size_t cantidadInstalados = juegos.size();
     std::unordered_map<std::string, std::size_t> indicesPorAppId;
 
     for (std::size_t indice = 0; indice < juegos.size(); ++indice)
@@ -831,7 +990,8 @@ std::vector<JuegoLocal> SteamGameProvider::obtenerJuegos() const
         indicesPorAppId.emplace(juegos[indice].id, indice);
     }
 
-    for (JuegoLocal& juegoOwned : obtenerJuegosOwned())
+    const auto juegosOwned = obtenerJuegosOwned();
+    for (JuegoLocal juegoOwned : juegosOwned)
     {
         const auto existente = indicesPorAppId.find(juegoOwned.id);
         if (existente != indicesPorAppId.end())
@@ -844,6 +1004,12 @@ std::vector<JuegoLocal> SteamGameProvider::obtenerJuegos() const
         indicesPorAppId.emplace(juegoOwned.id, juegos.size());
         juegos.push_back(std::move(juegoOwned));
     }
+
+    Logger::info(
+        "Steam: instalados locales=" + std::to_string(cantidadInstalados) +
+        ", owned API=" + std::to_string(juegosOwned.size()) +
+        ", total combinado=" + std::to_string(juegos.size()) + "."
+    );
 
     return juegos;
 }
