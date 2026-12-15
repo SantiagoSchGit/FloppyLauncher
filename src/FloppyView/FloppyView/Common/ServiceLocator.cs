@@ -2,6 +2,7 @@ using FloppyView.Services.DeviceProvider;
 using FloppyView.Services.FloppyWriter;
 using FloppyView.Services.FloppyWriter.FloppyWriterC;
 using FloppyView.Services.GameProvider;
+using FloppyView.View.ApiConfig;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -27,11 +28,15 @@ namespace FloppyView.Common
         public IDeviceProvider DeviceProvider { get; private set; }
         public IFloppyWriter FloppyWriter { get; private set; }
 
+        public ApiConfig ApiConfig { get; private set; }
+        public object ApiSaver { get; internal set; }
+
         private ServiceLocator()
         {
             GamesProvider = new GamesProviderC();
             DeviceProvider = new DeviceProviderC();
             FloppyWriter = new FloppyWriterC();
+            ApiConfig = new ApiConfig();
         }
     }
 }
