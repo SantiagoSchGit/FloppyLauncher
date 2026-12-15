@@ -1,6 +1,7 @@
 #pragma once
 
 #include <filesystem>
+#include <cstdint>
 #include <string>
 
 struct JuegoLocal
@@ -12,6 +13,7 @@ struct JuegoLocal
     std::string microsoftApplicationId;
     std::filesystem::path rutaInstalacion;
     std::filesystem::path rutaImagen;
+    bool instalado = false;
 };
 
 struct JuegoLocalNative
@@ -21,4 +23,5 @@ struct JuegoLocalNative
     const wchar_t* origen;
     const wchar_t* microsoftPackageFamilyName;
     const wchar_t* microsoftApplicationId;
+    std::int32_t instalado;
 };

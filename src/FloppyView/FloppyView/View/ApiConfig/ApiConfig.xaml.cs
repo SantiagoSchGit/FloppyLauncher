@@ -1,5 +1,4 @@
 using FloppyView.Common;
-using FloppyView.Common.ApiSaver;
 using FloppyView.View;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -23,7 +22,7 @@ namespace FloppyView.View.ApiConfig
                 new KeyValuePair<string, string>("Epic", EpicApiKeyTextBox.Text)
             };
 
-            ApiSaver.SaveApiKeys(apiKeys);
+            global::FloppyView.Common.ApiSaver.ApiSaver.SaveApiKeys(apiKeys);
 
             var mainWindow = (Application.Current as App)?.MainWindow;
             mainWindow?.ShowInfoBar("API keys saved successfully.", InfoBarSeverity.Success);

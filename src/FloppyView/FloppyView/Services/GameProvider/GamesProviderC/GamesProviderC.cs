@@ -33,7 +33,8 @@ namespace FloppyView.Services.GameProvider
                     GameName = Marshal.PtrToStringUni(juego.nombre) ?? string.Empty,
                     Launcher = Marshal.PtrToStringUni(juego.origen) ?? string.Empty,
                     MicrosoftPackageFamilyName = Marshal.PtrToStringUni(juego.microsoftPackageFamilyName) ?? string.Empty,
-                    MicrosoftApplicationId = Marshal.PtrToStringUni(juego.microsoftApplicationId) ?? string.Empty
+                    MicrosoftApplicationId = Marshal.PtrToStringUni(juego.microsoftApplicationId) ?? string.Empty,
+                    Installed = juego.instalado != 0
                 });
             }
 
