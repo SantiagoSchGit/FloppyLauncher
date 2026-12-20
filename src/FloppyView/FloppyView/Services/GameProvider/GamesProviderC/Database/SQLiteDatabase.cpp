@@ -1,6 +1,7 @@
 #include "SQLiteDatabase.hpp"
 
 #include "Migrations/MigrationV1.hpp"
+#include "Migrations/MigrationV3.hpp"
 
 #include <cstdlib>
 #include <utility>
@@ -222,19 +223,14 @@ int SQLiteDatabase::versionUsuario() const
 
 void SQLiteDatabase::migrar()
 {
-    const int version = versionUsuario();
-    if (version > 1) throw SqliteException("Esquema de catálogo incompatible");
-    if (version == 1)
-    {
-        return;
-    }
+    constexpr int versionActual = 3;
+    if (versionUsuario() == versionActual) return;
 
     SQLiteTransaction transaccion(db_);
-    if (versionUsuario() < 1)
-    {
-        ejecutar(db_, MigracionEsquemaV1);
-        ejecutar(db_, "PRAGMA user_version = 1");
-    }
-
+    const int version = versionUsuario();
+    if (version > versionActual) throw SqliteException("Esquema de catálogo incompatible");
+    if (version < 1) ejecutar(db_, MigracionEsquemaV1);
+    if (version < 3) ejecutar(db_, MigracionEsquemaV3);
+    ejecutar(db_, "PRAGMA user_version = 3");
     transaccion.commit();
 }

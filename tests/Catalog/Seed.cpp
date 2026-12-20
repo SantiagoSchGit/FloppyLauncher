@@ -1,6 +1,8 @@
 #include "Services/GameSyncService.hpp"
 #include "Repositories/SQLiteGameRepository.hpp"
 #include "CatalogSyncCodes.hpp"
+#include "Database/Migrations/MigrationV1.hpp"
+#include "Database/Migrations/MigrationV2.hpp"
 #include <stdexcept>
 
 struct FakeProvider final : IGameCatalogProvider
@@ -34,7 +36,30 @@ struct EmptyStore final : IGameCatalogProvider
 
 int wmain(int argc, wchar_t** argv)
 {
-    if (argc != 2 || std::filesystem::exists(argv[1])) return 1;
+    if (argc != 4 || std::filesystem::exists(argv[1])) return 1;
+    for (int i = 2; i <= 3; ++i)
+    {
+        if (std::filesystem::exists(argv[i])) return 1;
+        SQLiteDatabase legacy(argv[i]);
+        if (sqlite3_exec(legacy.handle(), MigracionEsquemaV1, nullptr, nullptr, nullptr) != SQLITE_OK) return 5;
+        if (sqlite3_exec(legacy.handle(), R"SQL(
+            PRAGMA user_version=1;
+            INSERT INTO games(platform,account_id,game_id,name,normalized_name,owned,updated_at)
+                VALUES('legacy','A','7','Anterior','anterior',TRUE,123);
+            INSERT INTO sync_state VALUES('legacy','A','library',123,124,'success');
+            INSERT INTO active_accounts VALUES('legacy','A');
+        )SQL", nullptr, nullptr, nullptr) != SQLITE_OK) return 6;
+        if (i == 3)
+        {
+            if (sqlite3_exec(legacy.handle(), MigracionEsquemaV2, nullptr, nullptr, nullptr) != SQLITE_OK) return 9;
+            if (sqlite3_exec(legacy.handle(), "PRAGMA user_version=2; UPDATE platforms SET display_name='Anterior V2' WHERE id='legacy'", nullptr, nullptr, nullptr) != SQLITE_OK) return 10;
+        }
+        legacy.migrar();
+        legacy.migrar();
+        if (legacy.versionUsuario() != 3) return 7;
+        SQLiteStatement fk(legacy.handle(), "PRAGMA foreign_key_check");
+        if (fk.step()) return 8;
+    }
     for (int i = 0; i < 2; ++i)
     {
         std::vector<std::unique_ptr<IGameCatalogProvider>> providers;
@@ -50,7 +75,7 @@ int wmain(int argc, wchar_t** argv)
     repo.reconciliarInstalados("epic", "", {{"1","Hades"}}, true);
     repo.reconciliarBiblioteca("epic", "", {{"1","Hades"}}, true);
     repo.reconciliarInstalados("epic", "", {}, true);
-    repo.actualizarEspacioTienda("epic","1",777);
+    repo.actualizarEspacioTienda("EPIC","1",777);
     repo.reconciliarInstalados("microsoft_store", "", {{"1","Game","microsoft_store","Family","App"}}, true);
 
     std::vector<std::unique_ptr<IGameCatalogProvider>> providers;
@@ -66,5 +91,5 @@ int wmain(int argc, wchar_t** argv)
         SQLiteStatement drop(db.handle(),"DELETE FROM games");
         drop.step();
     }
-    return db.versionUsuario() == 1 ? 0 : 3;
+    return db.versionUsuario() == 3 ? 0 : 3;
 }
