@@ -1,0 +1,26 @@
+<UserControl
+    x:Class="FloppyView.GamePagination"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Padding="0,10,0,14" ColumnDefinitions="Auto,*,Auto"
+          BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0"
+          SizeChanged="OnResize">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock x:Name="SizeLabel" VerticalAlignment="Center" Text="Juegos por página" />
+            <ComboBox x:Name="Sizes" MinWidth="78" AutomationProperties.Name="Juegos por página"
+                      SelectionChanged="SizeSelected" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+            <Button x:Name="Previous" Click="GoPrevious" AutomationProperties.Name="Página anterior"
+                    ToolTipService.ToolTip="Página anterior">
+                <FontIcon Glyph="&#xE76B;" FontSize="14" />
+            </Button>
+            <ComboBox x:Name="Pages" MinWidth="106" AutomationProperties.Name="Ir a la página"
+                      SelectionChanged="PageSelected" />
+            <Button x:Name="Next" Click="GoNext" AutomationProperties.Name="Página siguiente"
+                    ToolTipService.ToolTip="Página siguiente">
+                <FontIcon Glyph="&#xE76C;" FontSize="14" />
+            </Button>
+        </StackPanel>
+    </Grid>
+</UserControl>

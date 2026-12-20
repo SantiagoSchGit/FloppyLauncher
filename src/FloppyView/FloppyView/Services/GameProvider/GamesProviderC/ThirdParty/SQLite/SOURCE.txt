@@ -1,0 +1,4 @@
+SQLite 3.55.0 (2026-12-07)
+https://sqlite.org/2026/sqlite-amalgamation-3550000.zip
+Public domain. Vendored files: sqlite3.c and sqlite3.h.
+Compiled into prueba.dll with the SQLite C API. No separate SQLite install is required.

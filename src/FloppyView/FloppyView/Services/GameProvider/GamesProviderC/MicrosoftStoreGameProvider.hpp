@@ -8,5 +8,5 @@ class MicrosoftStoreGameProvider final
 public:
     std::string origen() const override;
     bool estaDisponible() const override;
-    std::vector<JuegoLocal> obtenerJuegos() const override;
+    ResultadoConsulta consultarInstalados() const override;
 };

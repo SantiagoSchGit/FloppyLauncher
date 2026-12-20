@@ -1,9 +1,8 @@
 #pragma once
 
-#include <string>
-#include <vector>
+#include "CatalogResult.hpp"
 
-#include "JuegoLocal.hpp"
+#include <string>
 
 class IGameCatalogProvider
 {
@@ -14,5 +13,13 @@ public:
     // Espacio de instalación remoto en MB decimales. Cero si se desconoce.
     virtual int espacioTiendaMb(const std::wstring&) const { return 0; }
     virtual bool estaDisponible() const = 0;
-    virtual std::vector<JuegoLocal> obtenerJuegos() const = 0;
+
+    virtual ResultadoConsulta consultarInstalados() const = 0;
+
+    virtual ResultadoConsulta consultarBiblioteca() const
+    {
+        ResultadoConsulta resultado;
+        resultado.estado = EstadoConsulta::NoDisponible;
+        return resultado;
+    }
 };
