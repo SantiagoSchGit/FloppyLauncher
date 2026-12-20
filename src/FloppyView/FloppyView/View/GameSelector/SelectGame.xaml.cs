@@ -1,5 +1,5 @@
-using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.WinUI.Helpers;
+using FloppyView.Repositories.Games;
+using FloppyView.Services.GameSync;
 using FloppyView.Common;
 using FloppyView.View;
 using Microsoft.UI.Xaml;
@@ -28,16 +28,59 @@ namespace FloppyView
         private async void LoadGames(object sender, RoutedEventArgs e)
         {
             Loaded -= LoadGames;
+            var services = ServiceLocator.Instance;
             try
             {
-                GamesList = await Task.Run(ServiceLocator.Instance.GamesProvider.GetGames);
-                ItemsRepeater.ItemsSource = GamesList;
+                // El selector aún no tiene botones de paginación. Mantener accesible todo el catálogo.
+                var query = new GameQuery(PageSize: int.MaxValue);
+                GamePage? cached = null;
+                try { cached = await services.Games.FindAsync(query); }
+                catch (Microsoft.Data.Sqlite.SqliteException ex) when (ex.SqliteErrorCode == 1)
+                {
+                    // El escritor puede estar creando el esquema en otra ventana.
+                    Debug.WriteLine(ex.Message);
+                }
+                if (cached is { TotalResults: > 0 })
+                {
+                    ShowGames(cached);
+                    CatalogProgress.IsActive = false;
+                }
+                var result = await services.GameSync.SyncAsync();
+                if (result is SyncResult.Success or SyncResult.Partial)
+                {
+                    var updated = await services.Games.FindAsync(query);
+                    if (cached is null || !updated.Games.SequenceEqual(cached.Games)) ShowGames(updated);
+                }
+                if (result != SyncResult.Success && IsLoaded)
+                {
+                    var message = result switch
+                    {
+                        SyncResult.Partial => "Algunas bibliotecas no se pudieron actualizar.",
+                        SyncResult.DatabaseError => "No se pudo actualizar la base de datos del catálogo.",
+                        SyncResult.Busy => "Otra sincronización está en curso.",
+                        _ => "No se pudo sincronizar el catálogo. Se conservan los datos anteriores."
+                    };
+                    (Application.Current as App)?.MainWindow?.ShowInfoBar(message, InfoBarSeverity.Warning);
+                }
             }
             catch (Exception ex)
             {
                 (Application.Current as App)?.MainWindow?.ShowInfoBar(ex.Message, InfoBarSeverity.Error);
             }
             finally { CatalogProgress.IsActive = false; }
+        }
+
+        private void ShowGames(GamePage page)
+        {
+            GamesList = page.Games.Select(game => new GameViewModel
+            {
+                GameId = game.Id, AccountId = game.AccountId, GameName = game.Name,
+                Launcher = game.Platform, Installed = game.Installed,
+                EstimatedInstallSizeMb = game.InstalledSizeMb, StoreSpaceMb = game.StoreSizeMb,
+                MicrosoftPackageFamilyName = game.PackageFamily,
+                MicrosoftApplicationId = game.ApplicationId
+            }).ToList();
+            ItemsRepeater.ItemsSource = GamesList;
         }
 
         private void GameCardView_Tapped(object sender, TappedRoutedEventArgs e)

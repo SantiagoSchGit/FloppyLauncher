@@ -180,12 +180,13 @@ namespace
     }
 
     std::optional<JuegoLocal> mapearManifiestoEpic(
-        const fs::path& rutaManifiesto
+        const fs::path& rutaManifiesto, bool& completo
     )
     {
         const auto contenido = leerArchivo(rutaManifiesto);
         if (!contenido)
         {
+            completo = false;
             return std::nullopt;
         }
 
@@ -209,6 +210,7 @@ namespace
 
             if (appName.empty() || nombre.empty() || rutaInstalacion.empty())
             {
+                completo = false;
                 return std::nullopt;
             }
 
@@ -216,6 +218,7 @@ namespace
             const fs::path instalacion = fs::u8path(rutaInstalacion);
             if (!fs::is_directory(instalacion, error))
             {
+                if (error && error != std::errc::no_such_file_or_directory) completo = false;
                 return std::nullopt;
             }
 
@@ -235,6 +238,7 @@ namespace
         }
         catch (...)
         {
+            completo = false;
             return std::nullopt;
         }
     }
@@ -242,19 +246,29 @@ namespace
 
 namespace
 {
-    std::vector<JuegoLocal> leerLegendary(bool installed)
+    ResultadoConsulta leerLegendary(bool installed)
     {
         std::vector<JuegoLocal> juegos;
         const auto exe = Legendary::configured();
-        if (exe.empty()) return juegos;
+        if (exe.empty()) return {EstadoConsulta::NoDisponible};
         WinrtApartmentScope apartment;
         const auto entries = Legendary::list(exe, installed);
-        if (!entries) return juegos;
+        if (!entries) return {EstadoConsulta::Fallo};
+        bool completo = true;
         for (const auto& entry : *entries)
         {
             std::error_code ec;
-            if (entry.dlc || entry.id.empty() || entry.title.empty() ||
-                (installed && !fs::is_directory(entry.path, ec))) continue;
+            if (entry.dlc) continue;
+            if (entry.id.empty() || entry.title.empty())
+            {
+                completo = false;
+                continue;
+            }
+            if (installed && !fs::is_directory(entry.path, ec))
+            {
+                if (ec && ec != std::errc::no_such_file_or_directory) completo = false;
+                continue;
+            }
             JuegoLocal juego;
             juego.origen = "epic";
             juego.id = entry.id;
@@ -263,7 +277,7 @@ namespace
             juego.sizeMb = entry.sizeMb;
             juegos.push_back(std::move(juego));
         }
-        return juegos;
+        return {completo ? EstadoConsulta::Exito : EstadoConsulta::Parcial, {}, std::move(juegos)};
     }
 }
 std::string EpicGameProvider::origen() const
@@ -276,10 +290,11 @@ bool EpicGameProvider::estaDisponible() const
     return !encontrarDirectoriosManifiestos().empty() || !Legendary::configured().empty();
 }
 
-std::vector<JuegoLocal> EpicGameProvider::obtenerJuegosDescargados() const
+ResultadoConsulta EpicGameProvider::consultarInstalados() const
 {
     std::vector<JuegoLocal> juegos;
     std::unordered_set<std::string> appNamesEncontrados;
+    bool completo = true;
 
     try
     {
@@ -296,7 +311,7 @@ std::vector<JuegoLocal> EpicGameProvider::obtenerJuegosDescargados() const
                     continue;
                 }
 
-                auto juego = mapearManifiestoEpic(it->path());
+                auto juego = mapearManifiestoEpic(it->path(), completo);
                 if (!juego ||
                     !appNamesEncontrados.insert(juego->id).second)
                 {
@@ -305,19 +320,23 @@ std::vector<JuegoLocal> EpicGameProvider::obtenerJuegosDescargados() const
 
                 juegos.push_back(std::move(*juego));
             }
+            if (error) completo = false;
         }
     }
     catch (...)
     {
+        completo = false;
         // Si un directorio no se puede enumerar, conserva los juegos leídos.
     }
 
     auto installed = leerLegendary(true);
-    for (auto& game : installed) juegos.push_back(std::move(game));
-    return juegos;
+    if (installed.estado == EstadoConsulta::Fallo || installed.estado == EstadoConsulta::Parcial) completo = false;
+    for (auto& game : installed.juegos)
+        if (appNamesEncontrados.insert(game.id).second) juegos.push_back(std::move(game));
+    return {completo ? EstadoConsulta::Exito : EstadoConsulta::Parcial, {}, std::move(juegos)};
 }
 
-std::vector<JuegoLocal> EpicGameProvider::obtenerJuegosOwned() const
+ResultadoConsulta EpicGameProvider::consultarBiblioteca() const
 {
     return leerLegendary(false);
 }

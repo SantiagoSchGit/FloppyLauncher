@@ -11,6 +11,6 @@ public:
 
 
 private:
-    std::vector<JuegoLocal> obtenerJuegosDescargados() const override;
-    std::vector<JuegoLocal> obtenerJuegosOwned() const override;
+    ResultadoConsulta consultarInstalados() const override;
+    ResultadoConsulta consultarBiblioteca() const override;
 };

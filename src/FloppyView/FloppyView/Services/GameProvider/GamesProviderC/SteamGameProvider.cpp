@@ -693,7 +693,7 @@ namespace
     }
 
     std::vector<JuegoLocal> mapearJuegosOwnedJson(
-        const std::string& json
+        const std::string& json, int& total
     )
     {
         std::vector<JuegoLocal> juegos;
@@ -712,6 +712,7 @@ namespace
             }
 
             const auto response = raiz.GetNamedObject(L"response");
+            total = static_cast<int>(response.GetNamedNumber(L"game_count", -1));
             if (!response.HasKey(L"games"))
             {
                 if (response.HasKey(L"game_count"))
@@ -826,7 +827,7 @@ bool SteamGameProvider::estaDisponible() const
     return encontrarSteam().has_value();
 }
 
-std::vector<JuegoLocal> SteamGameProvider::obtenerJuegosDescargados() const
+ResultadoConsulta SteamGameProvider::consultarInstalados() const
 {
     std::vector<JuegoLocal> juegos;
     const auto rutaSteam = encontrarSteam();
@@ -834,9 +835,10 @@ std::vector<JuegoLocal> SteamGameProvider::obtenerJuegosDescargados() const
     if (!rutaSteam.has_value())
     {
         Logger::info("Steam local: no se encontró la instalación de Steam.");
-        return juegos;
+        return {EstadoConsulta::NoDisponible};
     }
 
+    bool completo = true;
     Logger::info("Steam local: instalación detectada; leyendo manifiestos de bibliotecas.");
 
     std::vector<fs::path> bibliotecas = {
@@ -863,12 +865,12 @@ std::vector<JuegoLocal> SteamGameProvider::obtenerJuegosDescargados() const
                 comillaFinal != std::string::npos)
             {
                 bibliotecas.emplace_back(
-                    desescaparVdf(
+                    fs::u8path(desescaparVdf(
                         contenido->substr(
                             comillaInicial + 1,
                             comillaFinal - comillaInicial - 1
                         )
-                    )
+                    ))
                 );
             }
 
@@ -881,12 +883,14 @@ std::vector<JuegoLocal> SteamGameProvider::obtenerJuegosDescargados() const
     std::unordered_set<std::string> idsEncontrados;
     std::size_t manifiestosEncontrados = 0;
 
+    if (bibliotecas.size() == 1) completo = false;
     for (const fs::path& biblioteca : bibliotecas)
     {
         const fs::path steamapps = biblioteca / L"steamapps";
 
         std::error_code error;
         fs::directory_iterator archivos(steamapps, error);
+        if (error) completo = false;
 
         for (const auto& entrada : archivos)
         {
@@ -905,6 +909,7 @@ std::vector<JuegoLocal> SteamGameProvider::obtenerJuegosDescargados() const
 
             if (!contenido)
             {
+                completo = false;
                 continue;
             }
 
@@ -912,8 +917,12 @@ std::vector<JuegoLocal> SteamGameProvider::obtenerJuegosDescargados() const
             const auto nombre = obtenerClaveVdf(*contenido, "name");
             const auto carpeta = obtenerClaveVdf(*contenido, "installdir");
 
-            if (!appId || !nombre || !carpeta ||
-                !idsEncontrados.insert(*appId).second)
+            if (!appId || appId->empty() || !nombre || !carpeta)
+            {
+                completo = false;
+                continue;
+            }
+            if (!idsEncontrados.insert(*appId).second)
             {
                 continue;
             }
@@ -934,7 +943,7 @@ std::vector<JuegoLocal> SteamGameProvider::obtenerJuegosDescargados() const
             juego.nombre = *nombre;
             juego.origen = "steam";
             juego.rutaInstalacion =
-                steamapps / L"common" / fs::path(*carpeta);
+                steamapps / L"common" / fs::u8path(*carpeta);
             juego.rutaImagen = encontrarImagen(
                 *rutaSteam,
                 *appId
@@ -951,23 +960,23 @@ std::vector<JuegoLocal> SteamGameProvider::obtenerJuegosDescargados() const
         std::to_string(juegos.size()) + "."
     );
 
-    return juegos;
+    return {completo ? EstadoConsulta::Exito : EstadoConsulta::Parcial, {}, std::move(juegos)};
 }
 
-std::vector<JuegoLocal> SteamGameProvider::obtenerJuegosOwned() const
+ResultadoConsulta SteamGameProvider::consultarBiblioteca() const
 {
+    const auto steamId = obtenerSteamIdMasReciente();
     const auto apiKey = ApiKeyReader::leerApiKey(L"Steam");
     if (!apiKey || apiKey->empty())
     {
         Logger::info("Steam API: no hay una key guardada; se omite la consulta owned.");
-        return {};
+        return {EstadoConsulta::NoDisponible, steamId.value_or("")};
     }
     Logger::info(
         "Steam API: key encontrada (" + std::to_string(apiKey->size()) +
         " caracteres); contenido oculto."
     );
 
-    const auto steamId = obtenerSteamIdMasReciente();
     if (!steamId)
     {
         Logger::error(
@@ -985,10 +994,11 @@ std::vector<JuegoLocal> SteamGameProvider::obtenerJuegosOwned() const
     if (!respuesta)
     {
         Logger::error("Steam API: la consulta GetOwnedGames no devolvió una respuesta válida.");
-        return {};
+        return {EstadoConsulta::Fallo, *steamId};
     }
 
-    const auto juegosOwned = mapearJuegosOwnedJson(*respuesta);
+    int total = -1;
+    auto juegosOwned = mapearJuegosOwnedJson(*respuesta, total);
     if (juegosOwned.empty())
     {
         Logger::info(
@@ -996,7 +1006,9 @@ std::vector<JuegoLocal> SteamGameProvider::obtenerJuegosOwned() const
             "o la biblioteca está vacía."
         );
     }
-    return juegosOwned;
+    const auto estado = total == static_cast<int>(juegosOwned.size()) ? EstadoConsulta::Exito :
+        juegosOwned.empty() ? EstadoConsulta::Fallo : EstadoConsulta::Parcial;
+    return {estado, *steamId, std::move(juegosOwned)};
 }
 
 namespace

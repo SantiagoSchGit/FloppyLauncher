@@ -81,6 +81,9 @@
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" Version="8.3.261208" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
+    <PackageReference Include="SourceGear.sqlite3" Version="3.55.0" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="*" />
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="*" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools.WinApp" Version="*" />
@@ -90,15 +93,17 @@
   </ItemGroup>
 
   <ItemGroup>
+    <CatalogSource Include="$(GameProviderSourceDir)*.cpp;$(GameProviderSourceDir)Database\*.cpp;$(GameProviderSourceDir)Repositories\*.cpp;$(GameProviderSourceDir)Services\*.cpp" />
+    <CatalogSource Include="$(MSBuildProjectDirectory)\Common\logger\Logger.cpp" />
     <StorageSource Include="$(DeviceProviderSourceDir)ExternalStorageCatalog.cpp" />
     <StorageSource Include="$(FloppyWriterSourceDir)**\*.cpp" />
   </ItemGroup>
 
   <Target Name="BuildFloppyViewNativeLibraries" BeforeTargets="PrepareForBuild" Condition="'$(DesignTimeBuild)' != 'true' and '$(NativeArchitecture)' != ''">
     <MakeDir Directories="$(GameProviderNativeOutputDir)" />
-    <Exec WorkingDirectory="$(GameProviderSourceDir)" Command="call &quot;$(NativeVsDevCmd)&quot; -no_logo -arch=$(NativeArchitecture) -host_arch=x64 &amp;&amp; cl /nologo /std:c++17 /EHsc /c /Fo&quot;$(GameProviderNativeOutputDir)GameCatalog.obj&quot; GameCatalog.cpp &amp;&amp; cl /nologo /std:c++17 /EHsc /c /Fo&quot;$(GameProviderNativeOutputDir)SteamGameProvider.obj&quot; SteamGameProvider.cpp &amp;&amp; cl /nologo /std:c++17 /EHsc /c /Fo&quot;$(GameProviderNativeOutputDir)ApiKeyReader.obj&quot; ApiKeyReader.cpp &amp;&amp; cl /nologo /std:c++17 /EHsc /c /Fo&quot;$(GameProviderNativeOutputDir)EpicGameProvider.obj&quot; EpicGameProvider.cpp &amp;&amp; cl /nologo /std:c++17 /EHsc /c /Fo&quot;$(GameProviderNativeOutputDir)MicrosoftStoreGameProvider.obj&quot; MicrosoftStoreGameProvider.cpp &amp;&amp; cl /nologo /std:c++17 /EHsc /c /Fo&quot;$(GameProviderNativeOutputDir)Logger.obj&quot; ../../../Common/logger/Logger.cpp &amp;&amp; link /DLL /OUT:&quot;$(GameProviderNativeOutputDir)prueba.dll&quot; &quot;$(GameProviderNativeOutputDir)GameCatalog.obj&quot; &quot;$(GameProviderNativeOutputDir)SteamGameProvider.obj&quot; &quot;$(GameProviderNativeOutputDir)ApiKeyReader.obj&quot; &quot;$(GameProviderNativeOutputDir)EpicGameProvider.obj&quot; &quot;$(GameProviderNativeOutputDir)MicrosoftStoreGameProvider.obj&quot; &quot;$(GameProviderNativeOutputDir)Logger.obj&quot; advapi32.lib ole32.lib oleaut32.lib runtimeobject.lib WindowsApp.lib winhttp.lib" />
     <Exec WorkingDirectory="$(GameProviderNativeOutputDir)"
-          Command="call &quot;$(NativeVsDevCmd)&quot; -no_logo -arch=$(NativeArchitecture) -host_arch=x64 &amp;&amp; cl /nologo /std:c++17 /EHsc /LD /I&quot;$(GameProviderSourceDir).&quot; /I&quot;$(DeviceProviderSourceDir).&quot; /I&quot;$(FloppyWriterSourceDir).&quot; @(StorageSource->'&quot;%(FullPath)&quot;', ' ') /link /OUT:ExternalStorageCatalog.dll advapi32.lib ole32.lib oleaut32.lib runtimeobject.lib" />
+          Command="call &quot;$(NativeVsDevCmd)&quot; -no_logo -arch=$(NativeArchitecture) -host_arch=x64 &amp;&amp; cl /nologo /c /O2 /TC &quot;$(GameProviderSourceDir)ThirdParty\SQLite\sqlite3.c&quot; &amp;&amp; cl /nologo /std:c++17 /EHsc /utf-8 /LD @(CatalogSource->'&quot;%(FullPath)&quot;', ' ') sqlite3.obj /link /OUT:prueba.dll advapi32.lib ole32.lib oleaut32.lib runtimeobject.lib WindowsApp.lib winhttp.lib shell32.lib normaliz.lib uuid.lib" />
+    <Exec WorkingDirectory="$(GameProviderNativeOutputDir)" Command="call &quot;$(NativeVsDevCmd)&quot; -no_logo -arch=$(NativeArchitecture) -host_arch=x64 &amp;&amp; cl /nologo /std:c++17 /EHsc /LD /I&quot;$(GameProviderSourceDir).&quot; /I&quot;$(DeviceProviderSourceDir).&quot; /I&quot;$(FloppyWriterSourceDir).&quot; @(StorageSource->'&quot;%(FullPath)&quot;', ' ') /link /OUT:ExternalStorageCatalog.dll advapi32.lib ole32.lib oleaut32.lib runtimeobject.lib" />
   </Target>
 
   <!--

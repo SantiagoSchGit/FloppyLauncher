@@ -52,9 +52,9 @@ bool MicrosoftStoreGameProvider::estaDisponible() const
     return true;
 }
 
-std::vector<JuegoLocal>
-MicrosoftStoreGameProvider::obtenerJuegos() const
+ResultadoConsulta MicrosoftStoreGameProvider::consultarInstalados() const
 {
+    bool completo = true;
     std::vector<JuegoLocal> juegos;
     bool inicializadoPorProveedor = false;
 
@@ -135,6 +135,7 @@ MicrosoftStoreGameProvider::obtenerJuegos() const
     }
     catch (const winrt::hresult_error& error)
     {
+        completo = false;
         Logger::error(
             "No se pudo enumerar Microsoft Store: " +
             winrt::to_string(error.message())
@@ -146,5 +147,5 @@ MicrosoftStoreGameProvider::obtenerJuegos() const
         winrt::uninit_apartment();
     }
 
-    return juegos;
+    return {completo ? EstadoConsulta::Exito : EstadoConsulta::Parcial, {}, std::move(juegos)};
 }

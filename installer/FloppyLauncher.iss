@@ -44,6 +44,7 @@ Name: "autostart"; Description: "{cm:AutoStartTask}"; GroupDescription: "{cm:Add
 [Files]
 Source: "..\src\FloppyView\FloppyView\bin\win_x64\publish\FloppyView.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\src\FloppyView\FloppyView\bin\x64\Release\net10.0-windows10.0.26100.0\win-x64\prueba.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\src\FloppyView\FloppyView\bin\x64\Release\net10.0-windows10.0.26100.0\win-x64\e_sqlite3.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\src\FloppyView\FloppyView\bin\x64\Release\net10.0-windows10.0.26100.0\win-x64\ExternalStorageCatalog.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\build\FloppyLauncher.exe"; DestDir: "{app}"; Flags: ignoreversion
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files.

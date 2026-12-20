@@ -18,3 +18,8 @@ build/
 
 # Logs
 *.log
+
+# Catálogo local
+*.db
+*.db-wal
+*.db-shm

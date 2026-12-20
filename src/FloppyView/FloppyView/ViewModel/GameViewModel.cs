@@ -10,6 +10,8 @@ namespace FloppyView
 {
     public partial class GameViewModel : ObservableObject
     {
+        public string AccountId { get; set; } = string.Empty;
+
         [ObservableProperty]
         public partial String GameName { get; set; }
 
