@@ -15,8 +15,9 @@ namespace FloppyView.View.ApiConfig
         public ApiConfig()
         {
             InitializeComponent();
-            var (key, savedSteamCmdPath, detectedSteamCmdPath) = SettingsBridge.Read();
-            SteamApiKeyTextBox.Text = key;
+            var (key, savedSteamCmdPath, detectedSteamCmdPath, legendary) = SettingsBridge.Read();
+            LegendaryPath.Text = legendary;
+            SteamApiKeyBox.Password = key;
             if (detectedSteamCmdPath.Length > 0)
             {
                 SteamCmdPathTextBox.Text = detectedSteamCmdPath;
@@ -60,12 +61,41 @@ namespace FloppyView.View.ApiConfig
             SteamCmdStatusTextBlock.Text = "SteamCMD selected. Save to remember this path.";
         }
 
+        private async void BrowseLegendary_Click(object sender, RoutedEventArgs e)
+        {
+            if ((Application.Current as App)?.MainWindow is not { } window) return;
+            var picker = new FileOpenPicker();
+            picker.FileTypeFilter.Add(".exe");
+            InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(window));
+            var file = await picker.PickSingleFileAsync();
+            if (file != null) LegendaryPath.Text = file.Path;
+        }
+
+        private async void EpicLogin_Click(object sender, RoutedEventArgs e)
+        {
+            string path = LegendaryPath.Text.Trim();
+            EpicLogin.IsEnabled = false;
+            try
+            {
+                int result = await Task.Run(() => SettingsBridge.Authenticate(path));
+                string message = result switch
+                {
+                    1 => "Legendary finalizó. Guardá la configuración para cargar la biblioteca.",
+                    -1 => "Seleccioná un archivo existente llamado legendary.exe o legendary_windows_x64.exe.",
+                    _ => "La ruta es válida, pero Legendary no pudo completar el inicio de sesión."
+                };
+                (Application.Current as App)?.MainWindow?.ShowInfoBar(
+                    message, result == 1 ? InfoBarSeverity.Success : InfoBarSeverity.Warning);
+            }
+            finally { EpicLogin.IsEnabled = true; }
+        }
+
         private void SaveApiKeysButton_Click(object sender, RoutedEventArgs e)
         {
             var mainWindow = (Application.Current as App)?.MainWindow;
-            if (SettingsBridge.Save(SteamApiKeyTextBox.Text, SteamCmdPathTextBox.Text) == 0)
+            if (SettingsBridge.Save(SteamApiKeyBox.Password, SteamCmdPathTextBox.Text, LegendaryPath.Text.Trim()) == 0)
             {
-                mainWindow?.ShowInfoBar("No se pudo guardar la configuración. Revisá la ruta de SteamCMD y los permisos.", InfoBarSeverity.Error);
+                mainWindow?.ShowInfoBar("No se pudo guardar la configuración. Revisá las rutas de SteamCMD y Legendary y los permisos.", InfoBarSeverity.Error);
                 return;
             }
             mainWindow?.ShowInfoBar("Configuration saved successfully.", InfoBarSeverity.Success);

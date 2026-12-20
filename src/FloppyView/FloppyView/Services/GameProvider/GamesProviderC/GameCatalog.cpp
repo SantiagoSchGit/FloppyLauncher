@@ -9,6 +9,8 @@
 
 namespace
 {
+    thread_local std::vector<JuegoLocal> captura;
+
     struct JuegosNativos
     {
         std::vector<std::wstring> ids;
@@ -40,10 +42,10 @@ namespace
         return resultado;
     }
 
-    std::vector<JuegoLocal> obtenerJuegosCatalogados()
+    const GameCatalog& catalogoActual()
     {
         static const GameCatalog catalogo;
-        return catalogo.obtenerJuegos();
+        return catalogo;
     }
 }
 
@@ -87,7 +89,12 @@ std::vector<JuegoLocal> GameCatalog::obtenerJuegos() const
 
 extern "C" __declspec(dllexport) int obtenerCantidadJuegos()
 {
-    return static_cast<int>(obtenerJuegosCatalogados().size());
+    try
+    {
+        captura = catalogoActual().obtenerJuegos();
+        return static_cast<int>(captura.size());
+    }
+    catch (...) { captura.clear(); return 0; }
 }
 
 extern "C" __declspec(dllexport) int copiarJuegos(JuegoLocalNative* destino, int capacidad)
@@ -97,7 +104,8 @@ extern "C" __declspec(dllexport) int copiarJuegos(JuegoLocalNative* destino, int
         return 0;
     }
 
-    const auto juegos = obtenerJuegosCatalogados();
+    // Conteo y copia se ejecutan en el mismo hilo de la llamada administrada.
+    const auto juegos = std::move(captura);
     const int cantidad = (std::min)(capacidad, static_cast<int>(juegos.size()));
     thread_local JuegosNativos datos;
     datos.ids.clear();
@@ -139,3 +147,21 @@ extern "C" __declspec(dllexport) int copiarJuegos(JuegoLocalNative* destino, int
     return cantidad;
 }
 
+
+int GameCatalog::espacioTiendaMb(const std::wstring& origen, const std::wstring& id) const
+{
+    for (const auto& proveedor : proveedores_)
+        if (convertirUtf8AWide(proveedor->origen()) == origen) return proveedor->espacioTiendaMb(id);
+    return 0;
+}
+
+extern "C" __declspec(dllexport) int __cdecl obtenerEspacioTiendaMb(
+    const wchar_t* origen, const wchar_t* appId) noexcept
+{
+    try
+    {
+        if (!origen || !appId || !*appId) return 0;
+        return catalogoActual().espacioTiendaMb(origen, appId);
+    }
+    catch (...) { return 0; }
+}

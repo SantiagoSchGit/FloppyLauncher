@@ -1,4 +1,4 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.WinUI.Helpers;
 using FloppyView.Common;
 using FloppyView.View;
@@ -21,9 +21,23 @@ namespace FloppyView
         public List<GameViewModel> GamesList { get; set; } = new List<GameViewModel>();
         public SelectGame()
         {
-            GamesList = ServiceLocator.Instance.GamesProvider.GetGames();
-
             InitializeComponent();
+            Loaded += LoadGames;
+        }
+
+        private async void LoadGames(object sender, RoutedEventArgs e)
+        {
+            Loaded -= LoadGames;
+            try
+            {
+                GamesList = await Task.Run(ServiceLocator.Instance.GamesProvider.GetGames);
+                ItemsRepeater.ItemsSource = GamesList;
+            }
+            catch (Exception ex)
+            {
+                (Application.Current as App)?.MainWindow?.ShowInfoBar(ex.Message, InfoBarSeverity.Error);
+            }
+            finally { CatalogProgress.IsActive = false; }
         }
 
         private void GameCardView_Tapped(object sender, TappedRoutedEventArgs e)

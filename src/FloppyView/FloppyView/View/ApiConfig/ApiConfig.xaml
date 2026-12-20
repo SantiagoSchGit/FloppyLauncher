@@ -8,9 +8,9 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <Grid>
+    <ScrollViewer>
         <StackPanel Width="500" Spacing="16" HorizontalAlignment="Center" VerticalAlignment="Center">
-            <TextBox x:Name="SteamApiKeyTextBox" Header="Steam API key" PlaceholderText="Enter your Steam API key" />
+            <PasswordBox x:Name="SteamApiKeyBox" PasswordRevealMode="Hidden" Header="Steam API key" PlaceholderText="Enter your Steam API key" />
             <TextBlock Text="SteamCMD" Style="{ThemeResource SubtitleTextBlockStyle}" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox
@@ -27,10 +27,17 @@
                     Click="BrowseSteamCmdButton_Click" />
             </StackPanel>
             <TextBlock x:Name="SteamCmdStatusTextBlock" TextWrapping="Wrap" />
+            <TextBlock Text="Epic Games · Legendary" Style="{ThemeResource SubtitleTextBlockStyle}" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBox x:Name="LegendaryPath" PlaceholderText="Seleccioná el ejecutable de Legendary" />
+                <Button Grid.Column="1" Content="Buscar…" Click="BrowseLegendary_Click" />
+            </Grid>
+            <Button x:Name="EpicLogin" Content="Iniciar sesión con Legendary" Click="EpicLogin_Click" />
+            <TextBlock Text="Opcional. Iniciá sesión y guardá la ruta para consultar tus juegos de Epic e instalarlos. Dejá el campo vacío para usar solo la biblioteca local." TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
                 <Button x:Name="CancelButton" Content="Cancel" Click="CancelButton_Click" />
-                <Button x:Name="SaveApiKeysButton" Content="Save Steam API key" Click="SaveApiKeysButton_Click" />
+                <Button x:Name="SaveApiKeysButton" Content="Guardar configuración" Click="SaveApiKeysButton_Click" />
             </StackPanel>
         </StackPanel>
-    </Grid>
+    </ScrollViewer>
 </Page>

@@ -16,7 +16,8 @@ enum class ResultadoCreacion
     ErrorInstalacion,
     InstalacionIncompleta,
     SolicitarDatos = 9,
-    ConflictoBiblioteca = 10
+    ConflictoBiblioteca = 10,
+    OtraInstalacion = 11
 };
 
 class FloppyWriter

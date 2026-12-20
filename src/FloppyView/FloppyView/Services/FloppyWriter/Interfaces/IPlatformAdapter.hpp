@@ -19,6 +19,7 @@ public:
 
 private:
     virtual std::string generarConfig(const JuegoLocal&) const = 0;
+    virtual std::string generarConfigUsb(const JuegoLocal& juego) const { return generarConfig(juego); }
     virtual SolicitudInstalacion solicitar(const JuegoLocal&, const ExternalStorage&) const
     {
         return {};

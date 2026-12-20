@@ -9,6 +9,7 @@ class GameCatalog
 {
 public:
     GameCatalog();
+    int espacioTiendaMb(const std::wstring& origen, const std::wstring& id) const;
 
     std::vector<JuegoLocal> obtenerJuegos() const;
 

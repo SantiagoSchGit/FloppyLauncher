@@ -999,42 +999,6 @@ std::vector<JuegoLocal> SteamGameProvider::obtenerJuegosOwned() const
     return juegosOwned;
 }
 
-std::vector<JuegoLocal> SteamGameProvider::obtenerJuegos() const
-{
-    std::vector<JuegoLocal> juegos = obtenerJuegosDescargados();
-    const std::size_t cantidadInstalados = juegos.size();
-    std::unordered_map<std::string, std::size_t> indicesPorAppId;
-
-    for (std::size_t indice = 0; indice < juegos.size(); ++indice)
-    {
-        juegos[indice].instalado = true;
-        indicesPorAppId.emplace(juegos[indice].id, indice);
-    }
-
-    const auto juegosOwned = obtenerJuegosOwned();
-    for (JuegoLocal juegoOwned : juegosOwned)
-    {
-        const auto existente = indicesPorAppId.find(juegoOwned.id);
-        if (existente != indicesPorAppId.end())
-        {
-            juegos[existente->second].instalado = true;
-            continue;
-        }
-
-        juegoOwned.instalado = false;
-        indicesPorAppId.emplace(juegoOwned.id, juegos.size());
-        juegos.push_back(std::move(juegoOwned));
-    }
-
-    Logger::info(
-        "Steam: instalados locales=" + std::to_string(cantidadInstalados) +
-        ", owned API=" + std::to_string(juegosOwned.size()) +
-        ", total combinado=" + std::to_string(juegos.size()) + "."
-    );
-
-    return juegos;
-}
-
 namespace
 {
     // La tienda publica texto HTML, no un tamaño de descarga en bytes.
@@ -1077,13 +1041,10 @@ namespace
     }
 }
 
-extern "C" __declspec(dllexport) int __cdecl obtenerEspacioTiendaMb(
-    const wchar_t* origen, const wchar_t* appId) noexcept
+int SteamGameProvider::espacioTiendaMb(const std::wstring& id) const
 {
     try
     {
-        if (!origen || wcscmp(origen, L"steam") || !appId) return 0;
-        const std::wstring id(appId);
         if (id.empty() || id.size() > 10 || id.find_first_not_of(L"0123456789") != std::wstring::npos)
             return 0;
 

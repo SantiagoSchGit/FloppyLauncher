@@ -32,5 +32,5 @@ ResultadoCreacion IPlatformAdapter::crear(const JuegoLocal& juego, const Externa
         if (actual != volumen(memoria)) return R::MemoriaNoDisponible;
     }
 
-    return writer_.escribir(memoria, generarConfig(juego));
+    return writer_.escribir(memoria, instalarJuego ? generarConfigUsb(juego) : generarConfig(juego));
 }

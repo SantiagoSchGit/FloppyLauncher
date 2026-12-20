@@ -2,9 +2,7 @@
 
 #include "Utils/GameConfigBuilderUtils.hpp"
 
-std::string EpicConfigBuilder::generar(
-    const JuegoLocal& juego
-) const
+static std::string configEpic(const JuegoLocal& juego, bool usb)
 {
     return
         "{\n"
@@ -13,6 +11,18 @@ std::string EpicConfigBuilder::generar(
         escaparJson(juego.id) + "\",\n"
         "  \"launcher\": \"epic\",\n"
         "  \"version\": 1,\n" +
-        bloqueAlmacenamientoInstalado() +
+        (usb ? "  \"epic_client\": \"legendary\",\n"
+               "  \"game_storage\": {\"type\": \"external\", \"relative_path\": \"EpicGames/" +
+               escaparJson(juego.id) + "\"}" : bloqueAlmacenamientoInstalado()) +
         "\n}\n";
+}
+
+std::string EpicConfigBuilder::generar(const JuegoLocal& juego) const
+{
+    return configEpic(juego, false);
+}
+
+std::string EpicConfigBuilder::generarUsb(const JuegoLocal& juego) const
+{
+    return configEpic(juego, true);
 }

@@ -158,6 +158,10 @@ namespace FloppyView
                         _ => "No se pudo verificar la instalación en la memoria."
                     }, InfoBarSeverity.Error, "No se instaló el juego");
                     break;
+                case 11:
+                    mainWindow.ShowInfoBar("El instalador ya tiene registrado este juego en otra ubicación. No se modificó esa copia.",
+                        InfoBarSeverity.Warning, "Otra instalación registrada");
+                    break;
                 case 10:
                     mainWindow.ShowInfoBar(
                         "Ya existe una carpeta o un manifiesto de este juego. No se reemplazó. Si ya está instalado, desmarcá la instalación para crear solo el booter.",

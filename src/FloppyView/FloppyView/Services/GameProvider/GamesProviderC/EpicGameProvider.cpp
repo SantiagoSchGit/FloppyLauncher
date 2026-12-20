@@ -1,6 +1,10 @@
 #include "EpicGameProvider.hpp"
 
+
 #include <cmath>
+#include <mutex>
+#include <unordered_map>
+
 #include <filesystem>
 #include <fstream>
 #include <optional>
@@ -16,6 +20,7 @@
 #include <winrt/base.h>
 #include <winrt/Windows.Foundation.Collections.h>
 #include <winrt/Windows.Data.Json.h>
+#include "../../../Common/Legendary.hpp"
 
 namespace
 {
@@ -235,6 +240,32 @@ namespace
     }
 }
 
+namespace
+{
+    std::vector<JuegoLocal> leerLegendary(bool installed)
+    {
+        std::vector<JuegoLocal> juegos;
+        const auto exe = Legendary::configured();
+        if (exe.empty()) return juegos;
+        WinrtApartmentScope apartment;
+        const auto entries = Legendary::list(exe, installed);
+        if (!entries) return juegos;
+        for (const auto& entry : *entries)
+        {
+            std::error_code ec;
+            if (entry.dlc || entry.id.empty() || entry.title.empty() ||
+                (installed && !fs::is_directory(entry.path, ec))) continue;
+            JuegoLocal juego;
+            juego.origen = "epic";
+            juego.id = entry.id;
+            juego.nombre = entry.title;
+            juego.rutaInstalacion = entry.path;
+            juego.sizeMb = entry.sizeMb;
+            juegos.push_back(std::move(juego));
+        }
+        return juegos;
+    }
+}
 std::string EpicGameProvider::origen() const
 {
     return "epic";
@@ -242,10 +273,10 @@ std::string EpicGameProvider::origen() const
 
 bool EpicGameProvider::estaDisponible() const
 {
-    return !encontrarDirectoriosManifiestos().empty();
+    return !encontrarDirectoriosManifiestos().empty() || !Legendary::configured().empty();
 }
 
-std::vector<JuegoLocal> EpicGameProvider::obtenerJuegos() const
+std::vector<JuegoLocal> EpicGameProvider::obtenerJuegosDescargados() const
 {
     std::vector<JuegoLocal> juegos;
     std::unordered_set<std::string> appNamesEncontrados;
@@ -281,5 +312,29 @@ std::vector<JuegoLocal> EpicGameProvider::obtenerJuegos() const
         // Si un directorio no se puede enumerar, conserva los juegos leídos.
     }
 
+    auto installed = leerLegendary(true);
+    for (auto& game : installed) juegos.push_back(std::move(game));
     return juegos;
+}
+
+std::vector<JuegoLocal> EpicGameProvider::obtenerJuegosOwned() const
+{
+    return leerLegendary(false);
+}
+int EpicGameProvider::espacioTiendaMb(const std::wstring& id) const
+{
+    if (!Legendary::validId(id)) return 0;
+    const auto exe = Legendary::configured();
+    if (exe.empty()) return 0;
+
+    // Evitar abrir varias instancias de Legendary a la vez al recorrer el catálogo.
+
+    static std::mutex mutex;
+    static std::unordered_map<std::wstring, int> cache;
+    std::lock_guard<std::mutex> lock(mutex);
+    if (auto it = cache.find(id); it != cache.end()) return it->second;
+    WinrtApartmentScope apartment;
+    const int mb = Legendary::installSpaceMb(exe, id);
+    if (mb > 0) cache.emplace(id, mb);
+    return mb;
 }

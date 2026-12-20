@@ -3,7 +3,7 @@
 #include <charconv>
 #include "SteamLibrary.hpp"
 #include <regex>
-#include <windows.h>
+#include "../../Common/ConsoleProcess.hpp"
 
 namespace
 {
@@ -13,25 +13,11 @@ namespace
     bool ejecutar(const fs::path& exe, const fs::path& carpeta,
                   const std::wstring& cuenta, const std::string& id)
     {
-        std::wstring args = L"\"" + exe.wstring() + L"\" +force_install_dir \"" +
+        std::wstring args = L"+force_install_dir \"" +
             carpeta.wstring() + L"\" +login " + cuenta + L" +app_update " +
             std::wstring(id.begin(), id.end()) + L" validate +quit";
-        STARTUPINFOW startup{};
-        startup.cb = sizeof(startup);
-        PROCESS_INFORMATION process{};
-        // La consola de SteamCMD recibe la contraseña y Steam Guard directamente.
-        if (!CreateProcessW(exe.c_str(), args.data(), nullptr, nullptr, FALSE,
-                CREATE_NEW_CONSOLE, nullptr, exe.parent_path().c_str(), &startup, &process))
-            return false;
-
-        CloseHandle(process.hThread);
-        DWORD code = 1;
-        const bool ok = WaitForSingleObject(process.hProcess, INFINITE) == WAIT_OBJECT_0
-            && GetExitCodeProcess(process.hProcess, &code) && code == 0;
-        CloseHandle(process.hProcess);
-        return ok;
+        return ConsoleProcess::run(exe, args);
     }
-
 }
 
 bool SteamInstaller::disponible(const JuegoLocal& juego) const
