@@ -1,4 +1,5 @@
 #include <iostream>
+#include <roapi.h>
 
 #include "../aplicacion/ApplicationController.hpp"
 #include "../entrada/ventana/ventana.hpp"
@@ -14,5 +15,8 @@ int main()
 
     ApplicationController aplicacion;
 
-    return ejecutarBucleMensajes(aplicacion);
+    const auto hr = RoInitialize(RO_INIT_SINGLETHREADED);
+    const int result = ejecutarBucleMensajes(aplicacion);
+    if (SUCCEEDED(hr)) RoUninitialize();
+    return result;
 }
