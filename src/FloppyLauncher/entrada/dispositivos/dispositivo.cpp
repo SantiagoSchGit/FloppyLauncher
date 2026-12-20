@@ -2,6 +2,7 @@
 
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "../../aplicacion/ApplicationController.hpp"
 #include "../../infraestructura/logger/Logger.hpp"
@@ -28,6 +29,7 @@ namespace
 void MonitorDispositivos::actualizar(ApplicationController& aplicacion)
 {
     std::map<std::wstring, UnidadDetectada> unidadesNuevas;
+    std::vector<std::wstring> pendientes;
 
     for (UnidadDetectada& unidad : escaner_.obtenerUnidades())
     {
@@ -36,7 +38,7 @@ void MonitorDispositivos::actualizar(ApplicationController& aplicacion)
         if (anterior == unidadesActuales_.end())
         {
             Logger::info("Unidad conectada: " + describirUnidad(unidad));
-            aplicacion.procesarUnidad(unidad.ruta);
+            pendientes.push_back(unidad.ruta);
         }
         else if (anterior->second.capacidadTotalBytes != unidad.capacidadTotalBytes ||
                  (anterior->second.numeroSerie != 0 && unidad.numeroSerie != 0 &&
@@ -49,7 +51,7 @@ void MonitorDispositivos::actualizar(ApplicationController& aplicacion)
                 " bytes; ahora: " +
                 std::to_string(unidad.capacidadTotalBytes) + " bytes."
             );
-            aplicacion.procesarUnidad(unidad.ruta);
+            pendientes.push_back(unidad.ruta);
         }
 
         const std::wstring ruta = unidad.ruta;
@@ -64,5 +66,7 @@ void MonitorDispositivos::actualizar(ApplicationController& aplicacion)
         }
     }
 
+    // ShellExecute y los diálogos pueden despachar otro WM_DEVICECHANGE.
     unidadesActuales_ = std::move(unidadesNuevas);
+    for (const auto& ruta : pendientes) aplicacion.procesarUnidad(ruta);
 }

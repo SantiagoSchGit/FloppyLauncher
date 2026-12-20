@@ -211,6 +211,7 @@ std::optional<Disquete> DisqueteReader::leer(
 
     Disquete disquete;
     disquete.ruta = rutaUnidad;
+    disquete.juego.unidad = rutaUnidad;
 
     if (!leerFloppy(
             archivoFloppy,
@@ -231,6 +232,7 @@ std::optional<Disquete> DisqueteReader::leer(
     }
 
     mostrarJson(contenidoJson);
+    obtenerTextoJson(contenidoJson, "epic_client", disquete.juego.epicClient);
 
     obtenerTextoJson(
         contenidoJson,
