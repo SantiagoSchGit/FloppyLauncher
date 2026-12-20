@@ -6,12 +6,17 @@
     xmlns:local="using:FloppyView"
     xmlns:views="using:FloppyView">
     <Grid RowDefinitions="Auto,*">
-        <Button
-            Content="Go Back"
-            HorizontalAlignment="Left"
-            Margin="20"
-            Grid.Row="0"
-            Click="BackButton_Click" />
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="16" Margin="20">
+            <Button
+                Content="Go Back"
+                Click="BackButton_Click" />
+            <CheckBox
+                x:Name="InstallGameCheckBox"
+                Content="Instalar el juego"
+                IsEnabled="False"
+                VerticalAlignment="Center" />
+            <ProgressRing x:Name="BusyIndicator" IsActive="False" Width="24" Height="24" />
+        </StackPanel>
         <ScrollViewer
             Grid.Row="1"
             VerticalScrollBarVisibility="Auto"

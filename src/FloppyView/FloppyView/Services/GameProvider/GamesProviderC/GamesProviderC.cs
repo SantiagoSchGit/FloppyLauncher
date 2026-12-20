@@ -12,6 +12,18 @@ namespace FloppyView.Services.GameProvider
         [DllImport("prueba.dll", EntryPoint = "copiarJuegos", CallingConvention = CallingConvention.Cdecl)]
         private static extern int CopiarJuegos([Out] JuegoLocal[] destino, int capacidad);
 
+        [DllImport("prueba.dll", EntryPoint = "obtenerEspacioTiendaMb", ExactSpelling = true,
+            CharSet = CharSet.Unicode, CallingConvention = CallingConvention.Cdecl)]
+        private static extern int GetStoreSpaceMb(string launcher, string id);
+
+        public async Task LoadStorageAsync(GameViewModel game)
+        {
+            if (game.EstimatedInstallSizeMb.HasValue || game.StoreSpaceMb.HasValue) return;
+            string launcher = game.Launcher, id = game.GameId;
+            int mb = await Task.Run(() => GetStoreSpaceMb(launcher, id));
+            if (mb > 0) game.StoreSpaceMb = mb;
+        }
+
         public List<GameViewModel> GetGames()
         {
             int cantidad = ObtenerCantidadJuegos();
@@ -34,7 +46,8 @@ namespace FloppyView.Services.GameProvider
                     Launcher = Marshal.PtrToStringUni(juego.origen) ?? string.Empty,
                     MicrosoftPackageFamilyName = Marshal.PtrToStringUni(juego.microsoftPackageFamilyName) ?? string.Empty,
                     MicrosoftApplicationId = Marshal.PtrToStringUni(juego.microsoftApplicationId) ?? string.Empty,
-                    Installed = juego.instalado != 0
+                    Installed = juego.instalado != 0,
+                    EstimatedInstallSizeMb = juego.sizeMb > 0 ? juego.sizeMb : null
                 });
             }
 

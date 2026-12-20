@@ -10,6 +10,8 @@ struct JuegoLocalRequestNative
     const wchar_t* origen;
     const wchar_t* microsoftPackageFamilyName;
     const wchar_t* microsoftApplicationId;
+    std::int32_t instalado;
+    std::int32_t sizeMb;
 };
 
 struct ExternalStorageRequestNative
@@ -20,7 +22,9 @@ struct ExternalStorageRequestNative
     std::uint64_t espacioLibreBytes;
 };
 
-extern "C" __declspec(dllexport) int __cdecl floppyCreateDll(
-    JuegoLocalRequestNative juego,
-    ExternalStorageRequestNative memoria
-);
+extern "C" __declspec(dllexport) int __cdecl floppyCanInstall(JuegoLocalRequestNative entrada);
+
+extern "C" __declspec(dllexport) int __cdecl floppyCreate(
+    JuegoLocalRequestNative entrada, ExternalStorageRequestNative dispositivo,
+    int instalar, const wchar_t* respuesta, wchar_t* volumen,
+    wchar_t* destino, wchar_t* instrucciones, wchar_t* campo);

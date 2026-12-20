@@ -12,6 +12,7 @@
             Margin="20"
             Grid.Row="0"
             Click="BackButton_Click" />
+        <ProgressRing x:Name="CatalogProgress" IsActive="True" Grid.Row="0" />
         <ScrollViewer
             Grid.Row="1"
             VerticalScrollBarVisibility="Auto"
@@ -20,7 +21,7 @@
             ZoomMode="Disabled">
             <ItemsRepeater
                 x:Name="ItemsRepeater"
-                ItemsSource="{x:Bind GamesList}"
+
                 Margin="20">
                 <ItemsRepeater.Layout>
                     <UniformGridLayout

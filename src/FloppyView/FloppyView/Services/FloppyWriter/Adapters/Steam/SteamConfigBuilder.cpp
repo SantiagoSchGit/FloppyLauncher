@@ -1,6 +1,6 @@
 #include "SteamConfigBuilder.hpp"
 
-#include "GameConfigBuilderUtils.hpp"
+#include "Utils/GameConfigBuilderUtils.hpp"
 
 std::string SteamConfigBuilder::generar(
     const JuegoLocal& juego

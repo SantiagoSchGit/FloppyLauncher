@@ -27,8 +27,7 @@
     <NativeVsDevCmd Condition="'$(NativeVsDevCmd)' == ''">$(MSBuildToolsPath)\..\..\..\Common7\Tools\VsDevCmd.bat</NativeVsDevCmd>
     <GameProviderSourceDir>$(MSBuildProjectDirectory)\Services\GameProvider\GamesProviderC\</GameProviderSourceDir>
     <DeviceProviderSourceDir>$(MSBuildProjectDirectory)\Services\DeviceProvider\DeviceProviderC\</DeviceProviderSourceDir>
-    <FloppyWriterSourceDir>$(MSBuildProjectDirectory)\Services\FloppyWriter\FloppyWriterC\</FloppyWriterSourceDir>
-    <FloppyWriterCoreDir>$(FloppyWriterSourceDir)NativeCore</FloppyWriterCoreDir>
+    <FloppyWriterSourceDir>$(MSBuildProjectDirectory)\Services\FloppyWriter\</FloppyWriterSourceDir>
     <GameProviderNativeOutputDir>$(MSBuildProjectDirectory)\$(BaseIntermediateOutputPath)GameProviderNative\$(NativeArchitecture)\$(Configuration)\</GameProviderNativeOutputDir>
   </PropertyGroup>
   <ItemGroup>
@@ -51,14 +50,14 @@
     <Content Include="$(GameProviderNativeOutputDir)prueba.dll">
       <Link>prueba.dll</Link>
       <TargetPath>prueba.dll</TargetPath>
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <CopyToPublishDirectory>Always</CopyToPublishDirectory>
     </Content>
     <Content Include="$(GameProviderNativeOutputDir)ExternalStorageCatalog.dll">
       <Link>ExternalStorageCatalog.dll</Link>
       <TargetPath>ExternalStorageCatalog.dll</TargetPath>
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <CopyToPublishDirectory>Always</CopyToPublishDirectory>
     </Content>
   </ItemGroup>
 
@@ -90,10 +89,16 @@
     <Folder Include="View\DeviceSelector\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <StorageSource Include="$(DeviceProviderSourceDir)ExternalStorageCatalog.cpp" />
+    <StorageSource Include="$(FloppyWriterSourceDir)**\*.cpp" />
+  </ItemGroup>
+
   <Target Name="BuildFloppyViewNativeLibraries" BeforeTargets="PrepareForBuild" Condition="'$(DesignTimeBuild)' != 'true' and '$(NativeArchitecture)' != ''">
     <MakeDir Directories="$(GameProviderNativeOutputDir)" />
     <Exec WorkingDirectory="$(GameProviderSourceDir)" Command="call &quot;$(NativeVsDevCmd)&quot; -no_logo -arch=$(NativeArchitecture) -host_arch=x64 &amp;&amp; cl /nologo /std:c++17 /EHsc /c /Fo&quot;$(GameProviderNativeOutputDir)GameCatalog.obj&quot; GameCatalog.cpp &amp;&amp; cl /nologo /std:c++17 /EHsc /c /Fo&quot;$(GameProviderNativeOutputDir)SteamGameProvider.obj&quot; SteamGameProvider.cpp &amp;&amp; cl /nologo /std:c++17 /EHsc /c /Fo&quot;$(GameProviderNativeOutputDir)ApiKeyReader.obj&quot; ApiKeyReader.cpp &amp;&amp; cl /nologo /std:c++17 /EHsc /c /Fo&quot;$(GameProviderNativeOutputDir)EpicGameProvider.obj&quot; EpicGameProvider.cpp &amp;&amp; cl /nologo /std:c++17 /EHsc /c /Fo&quot;$(GameProviderNativeOutputDir)MicrosoftStoreGameProvider.obj&quot; MicrosoftStoreGameProvider.cpp &amp;&amp; cl /nologo /std:c++17 /EHsc /c /Fo&quot;$(GameProviderNativeOutputDir)Logger.obj&quot; ../../../Common/logger/Logger.cpp &amp;&amp; link /DLL /OUT:&quot;$(GameProviderNativeOutputDir)prueba.dll&quot; &quot;$(GameProviderNativeOutputDir)GameCatalog.obj&quot; &quot;$(GameProviderNativeOutputDir)SteamGameProvider.obj&quot; &quot;$(GameProviderNativeOutputDir)ApiKeyReader.obj&quot; &quot;$(GameProviderNativeOutputDir)EpicGameProvider.obj&quot; &quot;$(GameProviderNativeOutputDir)MicrosoftStoreGameProvider.obj&quot; &quot;$(GameProviderNativeOutputDir)Logger.obj&quot; advapi32.lib ole32.lib oleaut32.lib runtimeobject.lib WindowsApp.lib winhttp.lib" />
-    <Exec WorkingDirectory="$(DeviceProviderSourceDir)" Command="call &quot;$(NativeVsDevCmd)&quot; -no_logo -arch=$(NativeArchitecture) -host_arch=x64 &amp;&amp; cl /nologo /std:c++17 /EHsc /I&quot;$(GameProviderSourceDir).&quot; /I&quot;$(DeviceProviderSourceDir).&quot; /I&quot;$(FloppyWriterSourceDir).&quot; /I&quot;$(FloppyWriterCoreDir)&quot; /c /Fo&quot;$(GameProviderNativeOutputDir)ExternalStorageCatalog.obj&quot; ExternalStorageCatalog.cpp &amp;&amp; cl /nologo /std:c++17 /EHsc /I&quot;$(GameProviderSourceDir).&quot; /I&quot;$(DeviceProviderSourceDir).&quot; /I&quot;$(FloppyWriterSourceDir).&quot; /I&quot;$(FloppyWriterCoreDir)&quot; /c /Fo&quot;$(GameProviderNativeOutputDir)CrearController.obj&quot; &quot;$(FloppyWriterSourceDir)CrearController.cpp&quot; &amp;&amp; cl /nologo /std:c++17 /EHsc /I&quot;$(GameProviderSourceDir).&quot; /I&quot;$(DeviceProviderSourceDir).&quot; /I&quot;$(FloppyWriterSourceDir).&quot; /I&quot;$(FloppyWriterCoreDir)&quot; /c /Fo&quot;$(GameProviderNativeOutputDir)GameConfigFactory.obj&quot; &quot;$(FloppyWriterCoreDir)\GameConfigFactory.cpp&quot; &amp;&amp; cl /nologo /std:c++17 /EHsc /I&quot;$(GameProviderSourceDir).&quot; /I&quot;$(DeviceProviderSourceDir).&quot; /I&quot;$(FloppyWriterSourceDir).&quot; /I&quot;$(FloppyWriterCoreDir)&quot; /c /Fo&quot;$(GameProviderNativeOutputDir)SteamConfigBuilder.obj&quot; &quot;$(FloppyWriterCoreDir)\SteamConfigBuilder.cpp&quot; &amp;&amp; cl /nologo /std:c++17 /EHsc /I&quot;$(GameProviderSourceDir).&quot; /I&quot;$(DeviceProviderSourceDir).&quot; /I&quot;$(FloppyWriterSourceDir).&quot; /I&quot;$(FloppyWriterCoreDir)&quot; /c /Fo&quot;$(GameProviderNativeOutputDir)EpicConfigBuilder.obj&quot; &quot;$(FloppyWriterCoreDir)\EpicConfigBuilder.cpp&quot; &amp;&amp; cl /nologo /std:c++17 /EHsc /I&quot;$(GameProviderSourceDir).&quot; /I&quot;$(DeviceProviderSourceDir).&quot; /I&quot;$(FloppyWriterSourceDir).&quot; /I&quot;$(FloppyWriterCoreDir)&quot; /c /Fo&quot;$(GameProviderNativeOutputDir)MicrosoftStoreConfigBuilder.obj&quot; &quot;$(FloppyWriterCoreDir)\MicrosoftStoreConfigBuilder.cpp&quot; &amp;&amp; cl /nologo /std:c++17 /EHsc /I&quot;$(GameProviderSourceDir).&quot; /I&quot;$(DeviceProviderSourceDir).&quot; /I&quot;$(FloppyWriterSourceDir).&quot; /I&quot;$(FloppyWriterCoreDir)&quot; /c /Fo&quot;$(GameProviderNativeOutputDir)FloppyWriter.obj&quot; &quot;$(FloppyWriterCoreDir)\FloppyWriter.cpp&quot; &amp;&amp; link /DLL /OUT:&quot;$(GameProviderNativeOutputDir)ExternalStorageCatalog.dll&quot; &quot;$(GameProviderNativeOutputDir)ExternalStorageCatalog.obj&quot; &quot;$(GameProviderNativeOutputDir)CrearController.obj&quot; &quot;$(GameProviderNativeOutputDir)GameConfigFactory.obj&quot; &quot;$(GameProviderNativeOutputDir)SteamConfigBuilder.obj&quot; &quot;$(GameProviderNativeOutputDir)EpicConfigBuilder.obj&quot; &quot;$(GameProviderNativeOutputDir)MicrosoftStoreConfigBuilder.obj&quot; &quot;$(GameProviderNativeOutputDir)FloppyWriter.obj&quot; advapi32.lib ole32.lib oleaut32.lib runtimeobject.lib" />
+    <Exec WorkingDirectory="$(GameProviderNativeOutputDir)"
+          Command="call &quot;$(NativeVsDevCmd)&quot; -no_logo -arch=$(NativeArchitecture) -host_arch=x64 &amp;&amp; cl /nologo /std:c++17 /EHsc /LD /I&quot;$(GameProviderSourceDir).&quot; /I&quot;$(DeviceProviderSourceDir).&quot; /I&quot;$(FloppyWriterSourceDir).&quot; @(StorageSource->'&quot;%(FullPath)&quot;', ' ') /link /OUT:ExternalStorageCatalog.dll advapi32.lib ole32.lib oleaut32.lib runtimeobject.lib" />
   </Target>
 
   <!--
