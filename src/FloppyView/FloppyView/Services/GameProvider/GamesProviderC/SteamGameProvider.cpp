@@ -3,6 +3,11 @@
 
 #include <algorithm>
 #include <cctype>
+#include <charconv>
+#include <chrono>
+#include <mutex>
+#include <regex>
+#include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <optional>
@@ -517,33 +522,8 @@ namespace
         bool inicializadoPorEsteScope_ = false;
     };
 
-    std::optional<std::string> solicitarJuegosOwned(
-        const std::wstring& apiKey,
-        const std::string& steamId
-    )
+    std::optional<std::string> solicitarSteam(const wchar_t* host, const std::wstring& ruta)
     {
-        // Las API keys de Steam son hexadecimales; validarlas evita insertar
-        // caracteres de URL inesperados en la consulta.
-        if (apiKey.size() != 32 ||
-            !std::all_of(apiKey.begin(), apiKey.end(), [](wchar_t caracter)
-            {
-                return (caracter >= L'0' && caracter <= L'9') ||
-                    (caracter >= L'a' && caracter <= L'f') ||
-                    (caracter >= L'A' && caracter <= L'F');
-            }))
-        {
-            Logger::error("Steam API: la key guardada no tiene el formato esperado.");
-            return std::nullopt;
-        }
-
-        Logger::info("Steam API: iniciando consulta de juegos owned.");
-
-        const std::wstring steamIdWide(steamId.begin(), steamId.end());
-        const std::wstring ruta =
-            L"/IPlayerService/GetOwnedGames/v1/?key=" + apiKey +
-            L"&steamid=" + steamIdWide +
-            L"&format=json&include_appinfo=true&include_played_free_games=true";
-
         WinHttpHandle sesion(WinHttpOpen(
             L"FloppyView/1.0",
             WINHTTP_ACCESS_TYPE_DEFAULT_PROXY,
@@ -562,14 +542,14 @@ namespace
 
         WinHttpHandle conexion(WinHttpConnect(
             sesion.valor,
-            L"api.steampowered.com",
+            host,
             INTERNET_DEFAULT_HTTPS_PORT,
             0
         ));
 
         if (!conexion.valor)
         {
-            registrarErrorWinHttp("conectar con api.steampowered.com");
+            registrarErrorWinHttp("conectar con Steam");
             return std::nullopt;
         }
 
@@ -680,6 +660,36 @@ namespace
             std::to_string(respuesta.size()) + " bytes)."
         );
         return respuesta;
+    }
+
+    std::optional<std::string> solicitarJuegosOwned(
+        const std::wstring& apiKey,
+        const std::string& steamId
+    )
+    {
+        // Las API keys de Steam son hexadecimales; validarlas evita insertar
+        // caracteres de URL inesperados en la consulta.
+        if (apiKey.size() != 32 ||
+            !std::all_of(apiKey.begin(), apiKey.end(), [](wchar_t caracter)
+            {
+                return (caracter >= L'0' && caracter <= L'9') ||
+                    (caracter >= L'a' && caracter <= L'f') ||
+                    (caracter >= L'A' && caracter <= L'F');
+            }))
+        {
+            Logger::error("Steam API: la key guardada no tiene el formato esperado.");
+            return std::nullopt;
+        }
+
+        Logger::info("Steam API: iniciando consulta de juegos owned.");
+
+        const std::wstring steamIdWide(steamId.begin(), steamId.end());
+        const std::wstring ruta =
+            L"/IPlayerService/GetOwnedGames/v1/?key=" + apiKey +
+            L"&steamid=" + steamIdWide +
+            L"&format=json&include_appinfo=true&include_played_free_games=true";
+
+        return solicitarSteam(L"api.steampowered.com", ruta);
     }
 
     std::vector<JuegoLocal> mapearJuegosOwnedJson(
@@ -910,6 +920,17 @@ std::vector<JuegoLocal> SteamGameProvider::obtenerJuegosDescargados() const
 
             JuegoLocal juego;
             juego.id = *appId;
+            if (const auto size = obtenerClaveVdf(*contenido, "SizeOnDisk"))
+            {
+                std::uint64_t bytes = 0;
+                const auto end = size->data() + size->size();
+                const auto parsed = std::from_chars(size->data(), end, bytes);
+                constexpr std::uint64_t mb = 1024 * 1024;
+                if (parsed.ec == std::errc{} && parsed.ptr == end && bytes <= INT32_MAX * mb)
+                {
+                    juego.sizeMb = static_cast<std::int32_t>((bytes + mb - 1) / mb);
+                }
+            }
             juego.nombre = *nombre;
             juego.origen = "steam";
             juego.rutaInstalacion =
@@ -1012,4 +1033,76 @@ std::vector<JuegoLocal> SteamGameProvider::obtenerJuegos() const
     );
 
     return juegos;
+}
+
+namespace
+{
+    // La tienda publica texto HTML, no un tamaño de descarga en bytes.
+    int espacioTiendaMb(const std::string& html)
+    {
+        static const std::regex etiquetas("<[^>]*>|&nbsp;|&#160;", std::regex::icase);
+        static const std::regex almacenamiento(
+            R"(\b(?:Storage|Hard Disk Space|Hard Drive|Hard Disk)\s*:\s*([0-9]+(?:\.[0-9]+)?)\s*(MB|GB|TB)\b)",
+            std::regex::icase);
+        const auto texto = std::regex_replace(html, etiquetas, " ");
+        std::smatch campo;
+        if (!std::regex_search(texto, campo, almacenamiento)) return 0;
+        const auto unidad = campo[2].str();
+        const double factor = !_stricmp(unidad.c_str(), "GB") ? 1000.0 :
+            !_stricmp(unidad.c_str(), "TB") ? 1000000.0 : 1.0;
+        const auto mb = std::ceil(std::stod(campo[1].str()) * factor);
+        return mb > 0 && mb <= INT32_MAX ? static_cast<int>(mb) : 0;
+    }
+
+    int consultarTienda(const std::wstring& id)
+    {
+        const auto respuesta = solicitarSteam(L"store.steampowered.com",
+            L"/api/appdetails?appids=" + id + L"&l=english");
+        if (!respuesta) return -1;
+        WinrtApartmentScope apartment;
+        const auto json = winrt::Windows::Data::Json::JsonObject::Parse(winrt::to_hstring(*respuesta));
+        const auto app = json.GetNamedObject(id);
+        if (!app.GetNamedBoolean(L"success", false)) return 0;
+        const auto data = app.GetNamedObject(L"data");
+        if (!data.HasKey(L"pc_requirements")) return 0;
+        const auto value = data.GetNamedValue(L"pc_requirements");
+        if (value.ValueType() != winrt::Windows::Data::Json::JsonValueType::Object) return 0;
+        const auto pc = value.GetObject();
+        for (auto key : {L"minimum", L"recommended"})
+        {
+            const int mb = espacioTiendaMb(winrt::to_string(pc.GetNamedString(key, L"")));
+            if (mb) return mb;
+        }
+        return 0;
+    }
+}
+
+extern "C" __declspec(dllexport) int __cdecl obtenerEspacioTiendaMb(
+    const wchar_t* origen, const wchar_t* appId) noexcept
+{
+    try
+    {
+        if (!origen || wcscmp(origen, L"steam") || !appId) return 0;
+        const std::wstring id(appId);
+        if (id.empty() || id.size() > 10 || id.find_first_not_of(L"0123456789") != std::wstring::npos)
+            return 0;
+
+        // Una consulta por juego y sesión. Pausar tras un fallo de red o límite HTTP.
+        using Clock = std::chrono::steady_clock;
+        static std::mutex mutex;
+        static std::unordered_map<std::wstring, int> cache;
+        static Clock::time_point reintentar;
+        std::lock_guard<std::mutex> lock(mutex);
+        if (auto it = cache.find(id); it != cache.end()) return it->second;
+        if (Clock::now() < reintentar) return 0;
+        const auto mb = consultarTienda(id);
+        if (mb < 0)
+        {
+            reintentar = Clock::now() + std::chrono::minutes(1);
+            return 0;
+        }
+        cache.emplace(id, mb);
+        return mb;
+    }
+    catch (...) { return 0; }
 }

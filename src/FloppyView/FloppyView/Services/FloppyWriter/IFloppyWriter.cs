@@ -1,13 +1,13 @@
-﻿using FloppyView.Services.DeviceProvider;
-using FloppyView.Services.GameProvider;
-using System;
-using System.Collections.Generic;
-using System.Text;
+namespace FloppyView.Services.FloppyWriter;
 
-namespace FloppyView.Services.FloppyWriter
+internal record InstallPrompt(string Destination, string Instructions, string? InputLabel);
+internal delegate Task<string?> AskForInstallation(InstallPrompt prompt);
+
+internal interface IFloppyWriter
 {
-    internal interface IFloppyWriter
-    {
-        public int writeFloppy(GameViewModel juego, DeviceViewModel memoria);
-    }
+    bool CanInstall(GameViewModel game);
+
+    // null indica que el usuario canceló antes de escribir en la memoria.
+    Task<int?> CreateAsync(GameViewModel game, DeviceViewModel device, bool install,
+        AskForInstallation ask);
 }

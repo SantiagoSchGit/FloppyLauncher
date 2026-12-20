@@ -1,6 +1,6 @@
 #pragma once
 
-#include "IGameConfigBuilder.hpp"
+#include "Interfaces/IGameConfigBuilder.hpp"
 
 class SteamConfigBuilder final : public IGameConfigBuilder
 {

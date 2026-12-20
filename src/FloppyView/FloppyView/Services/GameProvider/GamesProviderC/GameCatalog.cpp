@@ -130,7 +130,8 @@ extern "C" __declspec(dllexport) int copiarJuegos(JuegoLocalNative* destino, int
             datos.origenes[i].c_str(),
             datos.familias[i].c_str(),
                 datos.aplicaciones[i].c_str(),
-                juegos[i].instalado ? 1 : 0
+                juegos[i].instalado ? 1 : 0,
+                juegos[i].sizeMb
         });
     }
 

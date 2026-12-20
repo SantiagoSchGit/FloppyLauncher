@@ -11,6 +11,22 @@
     <Grid>
         <StackPanel Width="500" Spacing="16" HorizontalAlignment="Center" VerticalAlignment="Center">
             <TextBox x:Name="SteamApiKeyTextBox" Header="Steam API key" PlaceholderText="Enter your Steam API key" />
+            <TextBlock Text="SteamCMD" Style="{ThemeResource SubtitleTextBlockStyle}" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox
+                    x:Name="SteamCmdPathTextBox"
+                    Header="Executable path"
+                    PlaceholderText="Select steamcmd.exe"
+                    IsReadOnly="True"
+                    HorizontalAlignment="Stretch"
+                    Width="380" />
+                <Button
+                    x:Name="BrowseSteamCmdButton"
+                    Content="Browse..."
+                    VerticalAlignment="Bottom"
+                    Click="BrowseSteamCmdButton_Click" />
+            </StackPanel>
+            <TextBlock x:Name="SteamCmdStatusTextBlock" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
                 <Button x:Name="CancelButton" Content="Cancel" Click="CancelButton_Click" />
                 <Button x:Name="SaveApiKeysButton" Content="Save Steam API key" Click="SaveApiKeysButton_Click" />

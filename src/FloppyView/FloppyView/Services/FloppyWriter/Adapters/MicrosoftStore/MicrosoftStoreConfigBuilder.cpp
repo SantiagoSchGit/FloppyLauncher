@@ -1,6 +1,6 @@
 #include "MicrosoftStoreConfigBuilder.hpp"
 
-#include "GameConfigBuilderUtils.hpp"
+#include "Utils/GameConfigBuilderUtils.hpp"
 
 std::string MicrosoftStoreConfigBuilder::generar(
     const JuegoLocal& juego

@@ -1,6 +1,6 @@
 #include "EpicConfigBuilder.hpp"
 
-#include "GameConfigBuilderUtils.hpp"
+#include "Utils/GameConfigBuilderUtils.hpp"
 
 std::string EpicConfigBuilder::generar(
     const JuegoLocal& juego

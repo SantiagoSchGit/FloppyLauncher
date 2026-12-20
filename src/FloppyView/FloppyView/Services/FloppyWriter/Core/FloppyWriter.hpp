@@ -9,7 +9,14 @@ enum class ResultadoCreacion
     Exito,
     MemoriaNoDisponible,
     ErrorReemplazo,
-    ErrorEscritura
+    ErrorEscritura,
+    NoDisponible,
+    DatosInvalidos,
+    EspacioInsuficiente,
+    ErrorInstalacion,
+    InstalacionIncompleta,
+    SolicitarDatos = 9,
+    ConflictoBiblioteca = 10
 };
 
 class FloppyWriter

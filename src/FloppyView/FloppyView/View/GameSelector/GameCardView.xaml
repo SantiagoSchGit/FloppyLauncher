@@ -9,6 +9,7 @@
             <TextBlock Text="{Binding GameName}" TextWrapping="Wrap" />
             <TextBlock Text="Launcher:" TextWrapping="Wrap" />
             <TextBlock Text="{Binding Launcher}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding InstallSizeText}" TextWrapping="Wrap" />
         </StackPanel>
     </Grid>
 </UserControl>

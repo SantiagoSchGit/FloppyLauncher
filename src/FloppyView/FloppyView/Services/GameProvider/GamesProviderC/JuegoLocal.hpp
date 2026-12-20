@@ -14,6 +14,7 @@ struct JuegoLocal
     std::filesystem::path rutaInstalacion;
     std::filesystem::path rutaImagen;
     bool instalado = false;
+    std::int32_t sizeMb = 0;
 };
 
 struct JuegoLocalNative
@@ -24,4 +25,5 @@ struct JuegoLocalNative
     const wchar_t* microsoftPackageFamilyName;
     const wchar_t* microsoftApplicationId;
     std::int32_t instalado;
+    std::int32_t sizeMb;
 };

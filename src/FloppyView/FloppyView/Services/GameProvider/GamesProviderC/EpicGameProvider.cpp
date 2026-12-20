@@ -1,5 +1,6 @@
 #include "EpicGameProvider.hpp"
 
+#include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <optional>
@@ -219,6 +220,12 @@ namespace
             juego.origen = "epic";
             juego.rutaInstalacion = instalacion;
             juego.instalado = true;
+            const double bytes = manifiesto.GetNamedNumber(L"InstallSize", 0.0);
+            constexpr double mib = 1024.0 * 1024.0;
+            if (bytes > 0 && bytes <= INT32_MAX * mib)
+            {
+                juego.sizeMb = static_cast<std::int32_t>(std::ceil(bytes / mib));
+            }
             return juego;
         }
         catch (...)

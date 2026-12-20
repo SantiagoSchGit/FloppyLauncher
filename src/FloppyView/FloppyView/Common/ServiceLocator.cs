@@ -2,36 +2,16 @@ using FloppyView.Services.DeviceProvider;
 using FloppyView.Services.FloppyWriter;
 using FloppyView.Services.FloppyWriter.FloppyWriterC;
 using FloppyView.Services.GameProvider;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using Windows.Devices.I2c.Provider;
 
-namespace FloppyView.Common
+namespace FloppyView.Common;
+
+internal sealed class ServiceLocator
 {
-    class ServiceLocator
-    {
-        private static ServiceLocator _instance;
-        public static ServiceLocator Instance
-        {
-            get
-            {
-                if (_instance == null)
-                {
-                    _instance = new ServiceLocator();
-                }
-                return _instance;
-            }
-        }
-        public IGamesProvider GamesProvider { get; private set; }
-        public IDeviceProvider DeviceProvider { get; private set; }
-        public IFloppyWriter FloppyWriter { get; private set; }
+    public static ServiceLocator Instance { get; } = new();
 
-        private ServiceLocator()
-        {
-            GamesProvider = new GamesProviderC();
-            DeviceProvider = new DeviceProviderC();
-            FloppyWriter = new FloppyWriterC();
-        }
-    }
+    public IGamesProvider GamesProvider { get; } = new GamesProviderC();
+    public IDeviceProvider DeviceProvider { get; } = new DeviceProviderC();
+    public IFloppyWriter FloppyWriter { get; } = new FloppyWriterC();
+
+    private ServiceLocator() { }
 }
